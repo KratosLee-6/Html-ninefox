@@ -1,1 +1,77 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星野 · 客户成功面板</title><style>:root{--bg:#F4F4F2;--surface:#FFFFFF;--text:#2E3138;--muted:#7C828C;--primary:#8B8FA8;--accent:#4A9D8E;--border:#E2E2DD;--radius:14px;--sans:'Inter','PingFang SC','Microsoft YaHei',sans-serif}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}.deck{height:100%;position:relative}.page{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:5vh 6vw;opacity:0;transform:translateY(16px);pointer-events:none;transition:.4s ease}.page.on{opacity:1;transform:none;pointer-events:auto}.chrome,.foot{display:flex;justify-content:space-between;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.kicker{font:600 12px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:2.4vh}.display{font-size:clamp(36px,4.6vw,76px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0}.sub{font-size:clamp(15px,1.5vw,22px);line-height:1.7;color:var(--muted);max-width:34em;margin:2.4vh 0 0}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:3.4vh}.tiles article{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2.6vh 1.6vw}.tiles b{display:block;font:800 clamp(26px,2.6vw,42px)/1 var(--sans);color:var(--primary);letter-spacing:-.02em}.tiles i{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:1.2vh;font-style:normal}.tiles p{margin:1.4vh 0 0;font-size:clamp(12px,1.1vw,15px);line-height:1.65;color:var(--muted)}.nav{position:fixed;right:22px;bottom:20px;z-index:9;display:flex;gap:6px}.nav button{width:36px;height:36px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:700 15px var(--sans);border-radius:10px;cursor:pointer}.counter{position:fixed;left:22px;bottom:22px;z-index:9;font:600 12px var(--sans);letter-spacing:.14em;color:var(--muted)}</style></head><body><div class="deck"><section class="page" data-page="overview"><div class="chrome"><span>星野 · 客户成功面板</span><span>OVERVIEW</span></div><main><div class="kicker">CUSTOMER SUCCESS · Q4</div><h1 class="display">客户成功<em>面板</em></h1><p class="sub">柔和银灰看板：长时间值守也不刺眼。三块指标卡每周一自动更新，无需手工录入。</p><div class="tiles"><article><b>86.9%</b><i>提案采纳率</i><p>被客户采纳的提案占比，环比 +3.1。</p></article><article><b>12 分钟</b><i>首次响应</i><p>从工单建立到首次人工回复的中位数。</p></article><article><b>41</b><i>活跃客户</i><p>近 30 天有生成记录的客户数。</p></article></div></main><div class="foot"><span>星野 · 客户成功面板 原创模板</span><span>总览</span></div></section><section class="page" data-page="funnel"><div class="chrome"><span>星野 · 客户成功面板</span><span>FUNNEL</span></div><main><div class="kicker">ADOPTION FUNNEL</div><h1 class="display">从开通到<em>留用</em></h1><p class="sub">漏斗四层：开通、首生成、周活跃、续约。第二层是全年最薄的一层，改进项在下季度计划里。</p><div class="tiles"><article><b>100</b><i>开通</i><p>新开通客户数（季度）。</p></article><article><b>77</b><i>首生成</i><p>七日内完成第一次生成。</p></article><article><b>63</b><i>周活跃</i><p>连续四周每周至少生成一次。</p></article></div></main><div class="foot"><span>星野 · 客户成功面板 原创模板</span><span>漏斗</span></div></section><section class="page" data-page="health"><div class="chrome"><span>星野 · 客户成功面板</span><span>HEALTH</span></div><main><div class="kicker">HEARTBEAT</div><h1 class="display">服务<em>健康</em></h1><p class="sub">三项服务健康指标；异常时面板顶部会亮起横幅并推送值班群。</p><div class="tiles"><article><b>正常</b><i>生成服务</i><p>P99 延迟 4.2s，队列无积压。</p></article><article><b>正常</b><i>导出服务</i><p>PDF/PPTX 队列均水位正常。</p></article><article><b>观察</b><i>回调服务</i><p>重试率略升，值班同学已介入。</p></article></div></main><div class="foot"><span>星野 · 客户成功面板 原创模板</span><span>健康</span></div></section></div><div class="counter"></div><nav class="nav"><button data-prev aria-label="上一页">←</button><button data-next aria-label="下一页">→</button></nav><script>(()=>{const pages=[...document.querySelectorAll('.page')],counter=document.querySelector('.counter');let index=0;function show(next){index=(next+pages.length)%pages.length;pages.forEach((page,i)=>page.classList.toggle('on',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0')}document.querySelector('[data-prev]').onclick=()=>show(index-1);document.querySelector('[data-next]').onclick=()=>show(index+1);addEventListener('keydown',event=>{if(['ArrowRight','PageDown',' '].includes(event.key))show(index+1);if(['ArrowLeft','PageUp'].includes(event.key))show(index-1)});show(0)})();</script></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星野 · 客户成功面板</title><style>
+:root{--bg:#F5F5F3;--card:#FFFFFF;--text:#2E3138;--muted:#7C828C;--primary:#6E7391;
+--accent:#2E9E8A;--warn:#D9803B;--border:rgba(46,49,56,.09);--radius:14px;
+--sans:'Inter','PingFang SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+.deck{height:100%;position:relative}
+.page{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;opacity:0;transform:translateY(16px);pointer-events:none;transition:.45s cubic-bezier(.22,1,.36,1)}
+.page.on{opacity:1;transform:none;pointer-events:auto}
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:16px 4vw;
+border-bottom:1px solid var(--border);background:var(--card)}
+.brand{font:800 15px/1 var(--sans);letter-spacing:-.01em}
+.navlinks{display:flex;gap:24px;font:500 13.5px/1 var(--sans);color:var(--muted)}
+.cta-btn{font:600 13px/1 var(--sans);color:#fff;background:var(--accent);border:0;
+border-radius:999px;padding:9px 18px;cursor:pointer}
+main{padding:4.5vh 6vw;overflow:hidden}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--sans);
+letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:2vh}
+.eyebrow:before{content:'';width:18px;height:1px;background:var(--accent)}
+h1{font-size:clamp(32px,3.9vw,58px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:0}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:clamp(14px,1.4vw,20px);line-height:1.7;color:var(--muted);max-width:38em;margin:1.8vh 0 0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:3.4vh}
+.kpi article{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+padding:2.8vh 1.7vw;box-shadow:0 1px 2px rgba(20,24,32,.04),0 12px 32px rgba(20,24,32,.06);
+transition:transform .2s ease,box-shadow .2s ease}
+.kpi article:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,24,32,.06),0 18px 44px rgba(20,24,32,.1)}
+.kpi .big{font:800 clamp(34px,3.4vw,56px)/1 var(--sans);letter-spacing:-.02em;
+color:var(--text);font-variant-numeric:tabular-nums}
+.kpi .delta{display:inline-block;margin-top:1.4vh;font:600 12.5px/1 var(--sans);
+color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);
+padding:5px 10px;border-radius:999px}
+.kpi i{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+color:var(--muted);margin-top:1.6vh;font-style:normal}
+.kpi p{margin:1.2vh 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.spark{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:2vh}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--primary) 26%,transparent)}
+.spark i.hi{background:var(--accent)}
+.rows{display:grid;gap:12px;margin-top:3vh}
+.rows article{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+padding:2vh 1.6vw;box-shadow:0 1px 2px rgba(20,24,32,.04)}
+.rows h3{margin:0;font-size:clamp(15px,1.4vw,19px);font-weight:700}
+.rows p{margin:0.8vh 0 0;font-size:13.5px;line-height:1.65;color:var(--muted)}
+kbd{font:600 12px var(--sans);background:var(--card);border:1px solid var(--border);
+border-bottom-width:2px;border-radius:6px;padding:2px 7px;color:var(--text)}
+.nav{position:fixed;right:22px;bottom:20px;z-index:9;display:flex;gap:6px}
+.nav button{width:36px;height:36px;border:1px solid var(--border);background:var(--card);color:var(--text);font:700 15px var(--sans);border-radius:10px;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,32,.06)}
+.counter{position:fixed;left:22px;bottom:22px;z-index:9;font:600 12px var(--sans);letter-spacing:.14em;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:14px 4vw;
+font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+</style></head><body><section class="page on" data-page="overview"><header class="topnav"><span class="brand">星野客户成功</span><nav class="navlinks"><span>总览</span><span>客户</span><span>工单</span><span>报表</span></nav><button class="cta-btn">导出报表</button></header>
+<main><span class="eyebrow">CUSTOMER SUCCESS · Q4</span>
+<h1>客户成功<em>面板</em></h1>
+<p class="sub">柔和银灰看板：长时间值守不刺眼。三块指标每周一自动更新，无需手工录入。</p>
+<div class="kpi">
+<article><span class="big">86.9%</span><span class="delta">↑ 3.1</span><i>提案采纳率</i><p>被客户采纳的提案占比，环比持续上行。</p>
+<div class="spark"><i style="height:38%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:64%"></i><i class="hi" style="height:88%"></i><i style="height:72%"></i><i style="height:80%"></i></div></article>
+<article><span class="big">12<small style="font-size:.42em;font-weight:700"> 分钟</small></span><span class="delta">↓ 2.4</span><i>首次响应</i><p>工单建立到首次人工回复的中位数。</p>
+<div class="spark"><i style="height:70%"></i><i style="height:58%"></i><i style="height:62%"></i><i class="hi" style="height:40%"></i><i style="height:48%"></i><i style="height:36%"></i><i style="height:30%"></i></div></article>
+<article><span class="big">41</span><span class="delta">↑ 6</span><i>活跃客户</i><p>近 30 天有生成记录的客户数。</p>
+<div class="spark"><i style="height:30%"></i><i style="height:40%"></i><i class="hi" style="height:56%"></i><i style="height:50%"></i><i style="height:68%"></i><i style="height:74%"></i><i style="height:92%"></i></div></article>
+</div></main>
+<div class="foot"><span>星野 · 客户成功面板</span><span>FOX ORIGINAL · 01</span></div></section><section class="page" data-page="funnel"><header class="topnav"><span class="brand">星野客户成功</span><nav class="navlinks"><span>总览</span><span>客户</span><span>工单</span><span>报表</span></nav><button class="cta-btn">导出报表</button></header>
+<main><span class="eyebrow">ADOPTION FUNNEL</span>
+<h1>从开通到<em>留用</em></h1>
+<p class="sub">漏斗四层：开通、首生成、周活跃、续约——第二层是全年最薄的一层。</p>
+<div class="kpi"><article><span class="big">100</span><i>开通</i><p>新开通客户数（季度）。</p></article>
+<article><span class="big">77</span><i>首生成</i><p>七日内完成第一次生成。</p></article>
+<article><span class="big">63</span><i>周活跃</i><p>连续四周每周至少生成一次。</p></article></div>
+<div class="rows"><article><h3>改进项 <kbd>Q4-OKR2</kbd></h3><p>「首生成 → 周活跃」断层：新客户缺模板起步包——方案库（Playbook）上线后按行业预置三套起步方案。</p></article></div></main>
+<div class="foot"><span>星野 · 客户成功面板</span><span>FOX ORIGINAL · 02</span></div></section><section class="page" data-page="health"><header class="topnav"><span class="brand">星野客户成功</span><nav class="navlinks"><span>总览</span><span>客户</span><span>工单</span><span>报表</span></nav><button class="cta-btn">导出报表</button></header>
+<main><span class="eyebrow">HEARTBEAT</span>
+<h1>服务<em>健康</em></h1>
+<p class="sub">异常时面板顶部亮起横幅并推送值班群——按 <kbd>Esc</kbd> 关闭提醒。</p>
+<div class="kpi"><article><span class="big" style="color:var(--accent)">正常</span><i>生成服务</i><p>P99 延迟 4.2s，队列无积压。</p></article>
+<article><span class="big" style="color:var(--accent)">正常</span><i>导出服务</i><p>PDF / PPTX 队列水位正常。</p></article>
+<article><span class="big" style="color:var(--warn)">观察</span><i>回调服务</i><p>重试率略升，值班同学已介入。</p></article></div></main>
+<div class="foot"><span>星野 · 客户成功面板</span><span>FOX ORIGINAL · 03</span></div></section><div class="counter"></div><nav class="nav"><button data-prev aria-label="上一页">←</button><button data-next aria-label="下一页">→</button></nav><script>(()=>{const pages=[...document.querySelectorAll('.page')],counter=document.querySelector('.counter');let index=0;function show(n){index=(n+pages.length)%pages.length;pages.forEach((pg,i)=>pg.classList.toggle('on',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0')}document.querySelector('[data-prev]').onclick=()=>show(index-1);document.querySelector('[data-next]').onclick=()=>show(index+1);addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(index+1);if(['ArrowLeft','PageUp'].includes(e.key))show(index-1)});show(0)})();</script></body></html>

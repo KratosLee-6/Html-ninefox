@@ -1,1 +1,78 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星野 · 部署平台产品页</title><style>:root{--bg:#0A0A0B;--surface:#141415;--text:#EDEDED;--muted:#8F8F8F;--primary:#4F46E5;--accent:#3ECF8E;--border:#26262A;--radius:10px;--sans:'Inter','PingFang SC','Microsoft YaHei',sans-serif}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}.deck{height:100%;position:relative}.page{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:5vh 6vw;opacity:0;transform:translateY(22px);pointer-events:none;transition:.4s ease}.page.on{opacity:1;transform:none;pointer-events:auto}.chrome,.foot{display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}.kicker{font:700 13px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:3vh}.display{font-size:clamp(46px,7vw,124px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0}.display em{font-style:normal;color:var(--accent)}.sub{font-size:clamp(17px,1.7vw,26px);line-height:1.65;color:var(--muted);max-width:30em;margin:3vh 0 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4vh}.cards article{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:3vh 1.6vw}.cards b{display:block;font:700 11px/1 var(--sans);letter-spacing:.2em;color:var(--accent);margin-bottom:2vh}.cards h3{margin:0;font-size:clamp(18px,1.6vw,24px)}.cards p{margin:1.4vh 0 0;color:var(--muted);font-size:clamp(13px,1.15vw,17px);line-height:1.7}.metric{font:800 clamp(56px,7vw,120px)/1 var(--sans);letter-spacing:-.03em;color:var(--accent)}.metric small{display:block;font-size:clamp(13px,1.2vw,17px);color:var(--muted);margin-top:1.6vh;letter-spacing:.05em}.nav{position:fixed;right:22px;bottom:20px;z-index:9;display:flex;gap:6px}.nav button{width:36px;height:36px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:700 15px var(--sans);border-radius:10px;cursor:pointer}.counter{position:fixed;left:22px;bottom:22px;z-index:9;font:700 12px var(--sans);letter-spacing:.14em;color:var(--muted)}</style></head><body><div class="deck"><section class="page" data-page="hero"><div class="chrome"><span>星野 · 部署平台</span><span>DEPLOY</span></div><main><div class="kicker">XINGYE DEPLOY</div><h1 class="display">构建、预览、<em>上线</em>，一次提交全完成</h1><p class="sub">面向开发团队的部署平台：推送即构建，分支即预览，回滚一键完成。深色界面专为长时间盯着日志的眼睛设计。</p></main><div class="foot"><span>星野 · 部署平台 原创模板</span><span>首页 Hero</span></div></section><section class="page" data-page="features"><div class="chrome"><span>星野 · 部署平台</span><span>FEATURES</span></div><main><div class="kicker">PLATFORM</div><h1 class="display">三条支柱</h1><div class="cards"><article><b>01</b><h3>即时预览</h3><p>每个分支一个可点开的预览地址，评审不用再问「部署好了吗」。</p></article><article><b>02</b><h3>原子回滚</h3><p>版本按构建原子记录，回滚不半途。</p></article><article><b>03</b><h3>日志流</h3><p>构建日志实时流式输出，失败行直接高亮。</p></article></div></main><div class="foot"><span>星野 · 部署平台 原创模板</span><span>平台能力</span></div></section><section class="page" data-page="metrics"><div class="chrome"><span>星野 · 部署平台</span><span>PROOF</span></div><main><div class="kicker">IN NUMBERS</div><div class="cards" style="grid-template-columns:repeat(3,1fr)"><article style="background:none;border:0;text-align:left"><span class="metric">38s</span><small class="metric" style="font-size:15px">平均构建时长</small></article><article style="background:none;border:0"><span class="metric">99.95%</span><small class="metric" style="font-size:15px">季度可用性</small></article><article style="background:none;border:0"><span class="metric">0</span><small class="metric" style="font-size:15px">手工发布步骤</small></article></div></main><div class="foot"><span>星野 · 部署平台 原创模板</span><span>数字证明</span></div></section><section class="page" data-page="cta"><div class="chrome"><span>星野 · 部署平台</span><span>START</span></div><main><div class="kicker">GET STARTED</div><h1 class="display">把第一次部署<br>压到 <em>五分钟</em> 以内</h1><p class="sub">连接仓库、选一个模板分支、点部署——之后的每一次 push 都自动走完整条流水线。</p></main><div class="foot"><span>星野 · 部署平台 原创模板</span><span>开始部署</span></div></section></div><div class="counter"></div><nav class="nav"><button data-prev aria-label="上一页">←</button><button data-next aria-label="下一页">→</button></nav><script>(()=>{const pages=[...document.querySelectorAll('.page')],counter=document.querySelector('.counter');let index=0;function show(next){index=(next+pages.length)%pages.length;pages.forEach((page,i)=>page.classList.toggle('on',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0')}document.querySelector('[data-prev]').onclick=()=>show(index-1);document.querySelector('[data-next]').onclick=()=>show(index+1);addEventListener('keydown',event=>{if(['ArrowRight','PageDown',' '].includes(event.key))show(index+1);if(['ArrowLeft','PageUp'].includes(event.key))show(index-1)});show(0)})();</script></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星野 · 部署平台产品页</title><style>
+:root{--bg:#0A0A0B;--surface:#141416;--surface2:#1B1B1F;--text:#EDEDED;--muted:#9BA0A6;
+--accent:#3ECF8E;--border:rgba(237,237,237,.08);--radius:12px;
+--sans:'Inter','PingFang SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+.deck{height:100%;position:relative}
+.page{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;opacity:0;transform:translateY(20px);pointer-events:none;transition:.45s cubic-bezier(.22,1,.36,1)}
+.page.on{opacity:1;transform:none;pointer-events:auto}
+/* 真实顶导航：logo + items + CTA */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;
+border-bottom:1px solid var(--border)}
+.brand{font:800 15px/1 var(--sans);letter-spacing:-.01em}
+.navlinks{display:flex;gap:26px;font:500 13.5px/1 var(--sans);color:var(--muted)}
+.cta-btn{font:600 13px/1 var(--sans);color:#0A0A0B;background:var(--text);border:0;
+border-radius:999px;padding:9px 18px;cursor:pointer}
+main{position:relative;overflow:hidden;display:grid;align-content:center;justify-items:start;
+padding:0 8vw}
+/* 渐变光斑：两枚错位 radial（层次与深度） */
+main:before{content:'';position:absolute;right:-12vw;top:-18vh;width:46vw;height:46vw;
+border-radius:50%;background:radial-gradient(circle,rgba(62,207,142,.16),transparent 62%);pointer-events:none}
+main:after{content:'';position:absolute;left:-16vw;bottom:-30vh;width:40vw;height:40vw;
+border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.14),transparent 64%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12px/1 var(--sans);
+letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin-bottom:3.2vh}
+.eyebrow:before{content:'';width:18px;height:1px;background:var(--accent)}
+h1{position:relative;z-index:1;font-size:clamp(52px,7.2vw,118px);line-height:1.02;
+letter-spacing:-.045em;font-weight:800;margin:0;max-width:14ch}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{position:relative;z-index:1;font-size:clamp(16px,1.6vw,24px);line-height:1.7;
+color:var(--muted);max-width:32em;margin:3vh 0 0;font-weight:400}
+.cta{display:inline-flex;align-items:center;gap:12px;margin-top:4vh;padding:15px 28px;
+border-radius:var(--radius);font:600 15px/1 var(--sans);color:#0A0A0B;background:var(--accent);
+border:0;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(62,207,142,.18)}
+/* macOS 假窗：产品影像位 */
+.window{position:absolute;right:6vw;bottom:-4vh;width:38vw;min-width:360px;z-index:2;
+background:var(--surface2);border:1px solid var(--border);border-radius:14px;
+box-shadow:0 1px 2px rgba(0,0,0,.5),0 24px 64px rgba(0,0,0,.55)}
+.window .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.window .bar i{width:10px;height:10px;border-radius:50%}
+.window .bar i:nth-child(1){background:#FF5F57}.window .bar i:nth-child(2){background:#FEBC2E}
+.window .bar i:nth-child(3){background:#28C840}
+.window .body{padding:18px 16px;display:grid;gap:10px}
+.window .line{height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(237,237,237,.16),rgba(237,237,237,.05))}
+.window .line.g{background:linear-gradient(90deg,rgba(62,207,142,.4),rgba(62,207,142,.08))}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:16px 4vw;
+font:500 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.pillar h2{margin:2vh 0 0;font-size:clamp(17px,1.5vw,22px);font-weight:700;letter-spacing:-.01em}
+.pillar p{margin:1vh 0 0;color:var(--muted);font-size:14.5px;line-height:1.7}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:3.6vh;position:relative;z-index:1}
+.cards3 article{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+padding:3vh 1.6vw;transition:transform .2s ease,box-shadow .2s ease}
+.cards3 article:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.4)}
+.cards3 b{display:block;font:700 11px/1 var(--sans);letter-spacing:.2em;color:var(--accent);margin-bottom:1.8vh}
+.cards3 .num{font:800 clamp(44px,4.6vw,84px)/1 var(--sans);letter-spacing:-.02em;
+color:var(--accent);font-variant-numeric:tabular-nums}
+.nav{position:fixed;right:22px;bottom:20px;z-index:9;display:flex;gap:6px}.nav button{width:36px;height:36px;border:1px solid var(--border);background:var(--surface2,var(--card));color:var(--text);font:700 15px var(--sans);border-radius:10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.3)}.counter{position:fixed;left:22px;bottom:22px;z-index:9;font:700 12px var(--sans);letter-spacing:.14em;color:var(--muted)}</style></head><body><section class="page on" data-page="hero"><header class="topnav"><span class="brand">星野部署</span><nav class="navlinks"><span>产品</span><span>文档</span><span>定价</span><span>博客</span></nav><button class="cta-btn">开始部署</button></header>
+<main><span class="eyebrow">XINGYE DEPLOY</span>
+<h1>构建、预览、<br><em>上线</em>，一次提交</h1>
+<p class="sub">推送即构建，分支即预览，回滚一键完成——为长时间盯着日志的眼睛设计的深色部署平台。</p>
+<button class="cta">五分钟完成第一次部署 →</button>
+<div class="window"><div class="bar"><i></i><i></i><i></i></div><div class="body">
+<div class="line" style="width:72%"></div><div class="line g" style="width:54%"></div>
+<div class="line" style="width:83%"></div><div class="line g" style="width:38%"></div>
+<div class="line" style="width:64%"></div></div></div></main>
+<div class="foot"><span>星野 · 部署平台</span><span>FOX ORIGINAL · 01</span></div></section><section class="page" data-page="features"><header class="topnav"><span class="brand">星野部署</span><nav class="navlinks"><span>产品</span><span>文档</span><span>定价</span><span>博客</span></nav><button class="cta-btn">开始部署</button></header>
+<main><span class="eyebrow">PLATFORM</span>
+<h1 style="font-size:clamp(38px,4.8vw,76px)">三条支柱</h1>
+<div class="cards3 pillar"><article><b>01 · 预览</b><h2>分支即预览</h2><p>每个分支一个可点开的预览地址，评审不用再问「部署好了吗」。</p></article><article><b>02 · 回滚</b><h2>原子回滚</h2><p>版本按构建原子记录，回滚不会停在半途。</p></article><article><b>03 · 日志</b><h2>流式日志</h2><p>构建日志实时流式输出，失败行直接高亮。</p></article></div></main>
+<div class="foot"><span>星野 · 部署平台</span><span>FOX ORIGINAL · 02</span></div></section><section class="page" data-page="metrics"><header class="topnav"><span class="brand">星野部署</span><nav class="navlinks"><span>产品</span><span>文档</span><span>定价</span><span>博客</span></nav><button class="cta-btn">开始部署</button></header>
+<main><span class="eyebrow">IN NUMBERS</span>
+<h1 style="font-size:clamp(38px,4.8vw,76px)">数字自己<em>说话</em></h1>
+<div class="cards3"><article><span class="num">38s</span><p class="pillar" style="margin-top:1.6vh;color:var(--muted);font-size:14.5px">平均构建时长</p></article><article><span class="num">99.95%</span><p class="pillar" style="margin-top:1.6vh;color:var(--muted);font-size:14.5px">季度可用性</p></article><article><span class="num">0</span><p class="pillar" style="margin-top:1.6vh;color:var(--muted);font-size:14.5px">手工发布步骤</p></article></div></main>
+<div class="foot"><span>星野 · 部署平台</span><span>FOX ORIGINAL · 03</span></div></section><section class="page" data-page="cta"><header class="topnav"><span class="brand">星野部署</span><nav class="navlinks"><span>产品</span><span>文档</span><span>定价</span><span>博客</span></nav><button class="cta-btn">开始部署</button></header>
+<main><span class="eyebrow">GET STARTED</span>
+<h1>把第一次部署<br>压到 <em>五分钟</em> 以内</h1>
+<p class="sub">连接仓库、选一个模板分支、点部署——之后的每一次 push 都自动走完整条流水线。</p>
+<button class="cta">连接仓库 →</button></main>
+<div class="foot"><span>星野 · 部署平台</span><span>FOX ORIGINAL · 04</span></div></section><div class="counter"></div><nav class="nav"><button data-prev aria-label="上一页">←</button><button data-next aria-label="下一页">→</button></nav><script>(()=>{const pages=[...document.querySelectorAll('.page')],counter=document.querySelector('.counter');let index=0;function show(n){index=(n+pages.length)%pages.length;pages.forEach((pg,i)=>pg.classList.toggle('on',i===index));counter.textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0')}document.querySelector('[data-prev]').onclick=()=>show(index-1);document.querySelector('[data-next]').onclick=()=>show(index+1);addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(index+1);if(['ArrowLeft','PageUp'].includes(e.key))show(index-1)});show(0)})();</script></body></html>

@@ -60,3 +60,24 @@ guizang 系（歸藏方法论）几张有气质，恰恰因为它们背后有一
 
 - 2026-11-16 机主批评模板审美 + 指 Refero 参考源 → 本评估成稿。
 - 翻新批优先级待机主勾选（建议：v0.9.9 内插翻新半批，先做 3 张代表模板）。
+
+---
+
+## 六、视觉 Tokens 升级清单（2026-11-16 翻新半批执行依据）
+
+参考板：Refero 公开墙（付费墙内大图不可取）+ Linear/Vercel/Stripe 公开首页
+（docs/evidence/refero-board/，动画主体抓取受限，以设计语言知识提炼为主）。
+
+| Token | 旧 | 新（真实产品语言） |
+|---|---|---|
+| 顶导航 | chrome/foot 元数据条 | 真实顶导航：logo + 4 items + CTA 按钮（「看起来 designed」的最大单一变化） |
+| 排版 | 单一 clamp 字号 | 字重阶梯 400/600/800；display 负字距 -0.025~-0.045em；eyebrow 12px/0.24em/前置短横线 |
+| 层次 | 1px 实线描边 | 双层阴影（0 1px 2px + 0 12px 32px）+ 边框 rgba(currentColor/.08) + 渐变光斑背景（两枚错位 radial） |
+| 数字 | 常规 | tabular-nums + 字距 -.01em（数据面板/指标卡） |
+| 产品窗 | 无 | macOS 式假窗（三圆点 + 内容渐变）——真实产品页的「产品影像」位 |
+| 留白 | 均匀 padding | 分级 section 间距（6/9/13vh 三档） |
+| 细节 | — | kbd 键帽、行内 sparkline（纯 CSS 柱条）、卡片 hover 微升 |
+
+执行范围（半批）：fox-vercel-landing（暗色 landing）/ fox-soft-dashboard（浅色
+面板）/ fox-linear-doc（浅色文档）——骨架契约（data-page/title）与文案不动，
+只重做视觉系统；翻新前后对比截图进 docs/evidence/visual-refresh/。
