@@ -12,7 +12,7 @@
 [![DSH Plugin](https://img.shields.io/badge/DSH_plugin-0.1.0--preview.1-49B894)](https://github.com/KratosLee-6/Html-ninefox/releases/tag/dsh-htmlninefox-v0.1.0-preview.1)
 [![Build Packages](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml)
 [![Test CI](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml)
-[![Tests](https://img.shields.io/badge/pytest-934%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v0.9.md)
+[![Tests](https://img.shields.io/badge/pytest-973%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v0.9.md)
 [![Chromium E2E](https://img.shields.io/badge/Chromium%20E2E-22%2F22%20(v0.6.0)-173C8F)](docs/TEST-REPORT-v0.6.0.md)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-D9A441)](LICENSE)
@@ -35,6 +35,28 @@
 - **[解说版 · 79 秒（v0.7.0 Release 页）](https://github.com/KratosLee-6/Html-ninefox/releases/tag/v0.7.0)** — 人声解说 + 发布会式动画 + 真实操作录屏：贴入 example.com → 审核台 → 采纳 → 拆块生成 → 页面自己的正文出现在成品里。由 [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) 引擎的 t2 发布会语法驱动，工程在 `film/v070-huashu/`（随仓库外的工作区维护）。
 
 ![v0.7.0 解说版视频海报](assets/promo/poster-demo-v070.png)
+
+## 🧪 v0.9.7 → v0.9.10 · 主线开发批次（攒批发版，尚未随应用包发布）
+
+> 以下四批已在 `main` 上落地并通过全量回归，但**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
+> 切分与决策记录见 [PLAN-v1.0.md](docs/PLAN-v1.0.md)。
+
+**多页站点 → 模板生态 → 19 张模板全部重做 → 让机器替我看版面。**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/v0.9.10/gallery-pages.png" alt="画廊模板六页：发布会陈述页 / 工作台产品页 / 调研面板 / 接入文档 / 设计作品集 / 活动海报"><br><b>0.9.10 · 画廊设计系统</b><br>19 张模板不再一张张手写：<code>gallery_kit.py</code>（23 种版式 + 组件 + 图形）+ 19 份规格，一条命令生成。每张模板是一个独立场景（调研年报 / 阅读器发布会 / 面包店十年 / 设计事务所作品集……），70 页合计 8,827 个汉字的原创文案。</td>
+<td width="50%"><img src="assets/screenshots/v0.9.10/gallery-preview.png" alt="工作台里的放大预览：模板页面 + 页面清单"><br><b>0.9.10 · 逐页视觉门禁</b><br>70 页逐页在浏览器里实测 7 项：溢出 / 裁字 / 互相遮挡 / 标题行出盒 / 假窗缩放 / 缩在角落 / 脚本报错——0 问题；把版面故意弄坏复验，7 项全部会报。深色页的主色自动提亮到 ≥ 4.5:1。左图是工作台里的放大预览：看中哪页，可以单独抽进工作区。</td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/v0.9.10/market-wall.png" alt="市场面板：19 张模板按内容类型分六组"><br><b>0.9.8 · 模板生态</b><br>画廊 10 → 19 张（六类意图各 ≥ 3），11 家风格预设全部上画廊；市场面板按内容类型分组、按调性筛选（7 档）。每张缩略图都是模板本体实时渲染出来的，不是另外存的图。</td>
+<td width="50%"><b>0.9.7 · 多页站点</b><br>一句「做一个产品官网」→ analyze 给出三页配方（首页 / 详情 / 关于）→ 落盘为多个单文件页 + 共享 token + 站内导航；交付包里是相对链接的 <code>site/</code> 目录，解压就能互跳。<br><br><b>单文件承诺不破</b>：站点是组装层，不是新引擎。端到端门禁：brief → site.json → 多页落盘 → 页间链接可达 → zip 回读。<br><br><b>0.9.9 · 翻新半批 + 导出联盟</b>：先按「六项设计清单」精修了 3 张代表模板（对比存证在 <code>docs/evidence/visual-refresh/</code>），后被 0.9.10 的整体重做取代；需要继续编辑的演示文稿，现在可以导成原生可编辑的版本。</td>
+</tr>
+</table>
+
+- **如实写在这里的缺口**：画廊现在还是「橱窗」——选中模板后，带进产物的只有「用哪几页」
+  这份清单，版式和配色还没跟过去；一句话需求、不开 AI 时，产物仍是通用骨架。
+  「看中哪页用哪页」是下一批要解决的问题。
 
 ## 🆕 v0.9.1 → v0.9.6 · 主线能力（随 v0.9.6 正式发布）
 

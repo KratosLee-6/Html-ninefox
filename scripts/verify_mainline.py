@@ -7,7 +7,13 @@
 0.9.1/0.9.2) · tone 非法 400 · generate(tone+workflow 真产物) · recipe-run 徽章与
 剧本留痕(0.9.1/0.9.4) · feedback hex → OKLCH 收域(0.9.5) · voice-profile learn(0.9.3)
 · polish-slots 无 AI 照实说(0.9.2) · 画廊/模板 · PDF 导出 · **交付包字体子集
-@font-face 实证(0.9.5 挂账收尾)**。
+@font-face 实证(0.9.5 挂账收尾)** · 多页站点(0.9.7)。
+
+**隔离纪律（2026-11-23 事故后立）**：巡检全程跑在一个一次性的沙盒目录里
+（系统临时目录下 fox-verify-*），`serve --output <沙盒>`，结束即整目录删除。
+巡检会清空语气档案、生成项目、打交付包——这些动作只允许落在沙盒：
+本脚本初版直接跑在默认工作目录上，四次运行把机主真实的语气档案覆盖成了
+测试样本，并留下了三个测试项目。隔离校验不过就立即中止，后续项目一项都不跑。
 
     python -I scripts/verify_mainline.py [--port 8633] [--keep]
 """
@@ -21,8 +27,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -64,13 +72,56 @@ class Api:
             return json.loads(error.read().decode("utf-8")), error.code
 
 
+def _inside(path: str | Path, root: Path) -> bool:
+    try:
+        return Path(path).resolve().is_relative_to(root.resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def _write_fixture_font(cache_dir: Path) -> bool:
+    """往沙盒的字体缓存里放一只现场造的微字体（fontTools FontBuilder）。
+
+    巡检不打网络：真字体下载是 `python -m htmlninefox.fontsubset fetch` 的事，
+    这里验证的是「缓存里有字体 → 子集化 → 内嵌 → 进 zip」这条链本身。
+    """
+    try:
+        from fontTools.fontBuilder import FontBuilder
+        from fontTools.pens.ttGlyphPen import TTGlyphPen
+    except ImportError:
+        return False
+    text = "性能监控看板一屏尽览立即接入开发者数据密度" \
+           "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    glyphs = [".notdef"] + [f"g{i}" for i in range(len(text))]
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(glyphs)
+    fb.setupCharacterMap({ord(ch): f"g{i}" for i, ch in enumerate(text)})
+    glyf = {}
+    for name in glyphs:
+        pen = TTGlyphPen(None)
+        pen.moveTo((0, 0)); pen.lineTo((500, 0)); pen.lineTo((250, 700)); pen.closePath()
+        glyf[name] = pen.glyph()
+    fb.setupGlyf(glyf)
+    fb.setupHorizontalMetrics({n: (600, 50) for n in glyphs})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
+    fb.setupNameTable({"familyName": "FoxVerifyFixture", "styleName": "Regular"})
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    fb.save(str(cache_dir / "NotoSansSC-Regular.woff2"))
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8633)
-    parser.add_argument("--keep", action="store_true", help="保留巡检生成的项目")
+    parser.add_argument("--keep", action="store_true", help="保留沙盒目录（默认整目录删除）")
     args = parser.parse_args()
     port = args.port
     base = f"http://127.0.0.1:{port}"
+
+    sandbox = Path(tempfile.mkdtemp(prefix="fox-verify-")).resolve()
+    api = Api(base)
+    isolated = False
 
     def wait_job(job_id: str, timeout_s: float = 300.0) -> dict:
         deadline = time.time() + timeout_s
@@ -83,13 +134,10 @@ def main() -> int:
             time.sleep(2)
         raise AssertionError(f"job 超时 {timeout_s}s: {job_id}")
 
-    from htmlninefox.fontsubset import FONT_CATALOG, fetch_font
-
     proc = subprocess.Popen(
         [sys.executable, "-I", "-m", "htmlninefox", "serve",
-         "--host", "127.0.0.1", "--port", str(port)],
+         "--host", "127.0.0.1", "--port", str(port), "--output", str(sandbox)],
         cwd=str(ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    api = Api(base)
     try:
         for _ in range(60):
             try:
@@ -120,7 +168,7 @@ def main() -> int:
             abilities = {s["ability"] for s in one["workflow"]["steps"]}
             assert abilities <= {"generate", "intake", "adopt", "feedback",
                                  "export"}, abilities
-            return f"6 条 + ability 白名单 ✓"
+            return "6 条 + ability 白名单 ✓"
         check("02 workflows 六条剧本 + 详情真链 (0.9.4)", _workflows)
 
         # 3. analyze：tone + workflow → motion/理由/core_message（0.9.1/0.9.2）
@@ -136,7 +184,8 @@ def main() -> int:
             assert data.get("motion"), "motion 原型缺失"
             assert data.get("style_reason"), "推荐理由缺失"
             assert data.get("core_message"), "core_message 缺失 (0.9.2)"
-            return f"motion={data['motion'].get('id', data['motion']) if isinstance(data['motion'], dict) else data['motion']}"
+            motion = data["motion"]
+            return f"motion={motion.get('archetype') if isinstance(motion, dict) else motion}"
         check("03 analyze tone+workflow → 动效/理由/core_message", _analyze)
 
         # 4. tone 非法 400（0.9.1 校验）
@@ -146,19 +195,25 @@ def main() -> int:
             return "400 tone_invalid ✓"
         check("04 analyze 非法 tone → 400", _tone_invalid)
 
-        # 5. generate 真产物（tone+workflow 进产物）
+        # 5. generate 真产物（tone+workflow 进产物）——同时是隔离校验点
         def _generate():
-            nonlocal project_name
+            nonlocal project_name, isolated
             data, code = api.post("/api/generate", analyze_payload, timeout=300)
             assert code == 200 and data.get("ok"), (code, str(data)[:200])
             project_name = data.get("project") or (data.get("result") or {}).get("project") or ""
             assert project_name, f"无项目名: {str(data)[:200]}"
-            out = Path.home() / "htmlninefox-output" / Path(project_name).name / "output.html"
+            assert _inside(project_name, sandbox), (
+                f"隔离校验失败：server 把项目写到了沙盒之外（{project_name} 不在 {sandbox} 内）"
+                "——立即中止，后续会改动状态的巡检项一律不跑")
+            isolated = True
+            out = Path(project_name) / "output.html"
             assert out.is_file(), f"产物不存在 {out}"
-            html = out.read_text(encoding="utf-8")
-            assert "fox-" in html, "动效层缺失"
-            return f"project={Path(project_name).name}"
-        check("05 generate tone+workflow → 真产物落盘", _generate)
+            assert "fox-" in out.read_text(encoding="utf-8"), "动效层缺失"
+            return f"project={Path(project_name).name}（落在沙盒内 ✓）"
+        check("05 generate tone+workflow → 真产物落盘（隔离校验）", _generate)
+        if not isolated:
+            raise SystemExit(
+                "\n!! 隔离校验未通过，巡检中止——沙盒之外的任何目录都没有被触碰。")
 
         # 6. recipe-run 徽章与剧本留痕（0.9.1/0.9.4）
         def _recipe():
@@ -166,8 +221,8 @@ def main() -> int:
             data = api.get(f"/api/projects/{name}/recipe-run")
             stages = data.get("stages") or []
             assert len(stages) >= 4, f"stages={len(stages)}"
-            blob = json.dumps(data, ensure_ascii=False)
-            assert "one-article-three-outputs" in blob, "剧本未进时间线"
+            assert "one-article-three-outputs" in json.dumps(data, ensure_ascii=False), \
+                "剧本未进时间线"
             return f"{len(stages)} 段 + 剧本留痕 ✓"
         check("06 recipe-run 时间线 + 剧本留痕", _recipe)
 
@@ -177,32 +232,30 @@ def main() -> int:
             data, code = api.post("/api/feedback", {
                 "project": name, "note": "主色改成 #00FF00"})
             assert code == 200 and data.get("ok"), (code, str(data)[:200])
-            out = (Path.home() / "htmlninefox-output" / name / "output.html")
-            html = out.read_text(encoding="utf-8")
-            assert "#00FF00" not in html.upper() or "--fox-primary:#00FF00" not in html.replace(" ", "").lower(), \
-                "荧光绿原样进产物——收域链断了"
-            from htmlninefox.generators._oklch import hex_to_oklch
+            html = (sandbox / name / "output.html").read_text(encoding="utf-8")
             import re as _re
             m = _re.search(r"--fox-primary:\s*(#[0-9A-Fa-f]{6})", html)
             assert m, "产物缺 --fox-primary"
-            l, c, h = hex_to_oklch(m.group(1))
+            assert m.group(1).upper() != "#00FF00", "荧光绿原样进产物——收域链断了"
+            from htmlninefox.generators._oklch import hex_to_oklch
+            l, _c, _h = hex_to_oklch(m.group(1))
             assert l < 0.75, f"明度未收域 L={l:.2f}"
             return f"primary={m.group(1)} L={l:.2f}（收域 ✓）"
         check("07 feedback hex → OKLCH 收域进产物 (0.9.5)", _feedback_constraint)
 
-        # 8. voice-profile learn（0.9.3）
+        # 8. voice-profile learn（0.9.3）——会清空档案，只因为隔离已校验才允许跑
         def _voice():
             api.post("/api/voice-profile/clear", {})
             data, code = api.post("/api/voice-profile/learn", {"samples": [
-                "狐构的交付速度很快。狐构交付的内容可以直接用。",
-                "我们狐构一向把日期盯得死。狐构说话算数。",
+                "巡检样本的交付速度很快。巡检样本交付的内容可以直接用。",
+                "我们巡检样本一向把日期盯得死。巡检样本说话算数。",
             ]})
             assert code == 200 and data.get("ok"), (code, str(data)[:200])
             profile = api.get("/api/voice-profile").get("profile") or {}
             entries = profile.get("entries") or {}
             kinds = [k for k, v in entries.items() if v]
             assert kinds, f"档案空: {str(profile)[:150]}"
-            return f"特征类 {kinds}（≥2 证据入档 ✓）"
+            return f"特征类 {kinds}（≥2 证据入档 ✓，沙盒内）"
         check("08 voice-profile learn ≥2 证据入档 (0.9.3)", _voice)
 
         # 9. polish-slots 无 AI 照实说（0.9.2 诚实降级）
@@ -219,12 +272,18 @@ def main() -> int:
         # 10. 画廊与模板
         def _gallery():
             g = api.get("/api/gallery")
-            items = g.get("items") or g.get("templates") or []
-            assert len(items) >= 10, len(items)
-            t = api.get("/api/templates")
-            assert t.get("ok", True), t
-            return f"画廊 {len(items)} 张"
-        check("10 画廊 10 张 + 模板清单", _gallery)
+            items = g.get("items") or []
+            assert len(items) >= 19, f"画廊只有 {len(items)} 张"
+            bad = []
+            for item in items:
+                r = urllib.request.urlopen(
+                    base + item["preview_url"], timeout=20)
+                body = r.read().decode("utf-8", errors="replace")
+                if r.status != 200 or f'data-page="{item["pages"][0]["id"]}"' not in body:
+                    bad.append(item["id"])
+            assert not bad, f"画廊预览不可用：{bad}"
+            return f"画廊 {len(items)} 张，预览全部可加载 ✓"
+        check("10 画廊清单 + 逐张预览真链", _gallery)
 
         # 11. PDF 导出真链（异步 job → 轮询）
         def _export_pdf():
@@ -234,57 +293,45 @@ def main() -> int:
                 "paper": "A4", "landscape": False}, timeout=60)
             assert code in (200, 202), (code, str(data)[:200])
             if code == 202:
-                job = wait_job(data["job"]["id"])
-                result = job.get("result") or {}
-            else:
-                result = data
-            files = result.get("files") or []
-            export_id = result.get("export_id") or ""
-            root = Path.home() / "htmlninefox-output" / name / "exports" / export_id
-            assert export_id and any((root / f["name"]).is_file() for f in files), \
-                (export_id, files)
-            return f"{export_id[:18]}… {len(files)} 文件"
+                data = wait_job(data["job"]["id"]).get("result") or {}
+            files = data.get("files") or []
+            export_id = data.get("export_id") or ""
+            assert export_id, f"无 export_id: {str(data)[:200]}"
+            assert any((sandbox / name / "exports" / export_id / f["name"]).is_file()
+                       for f in files), files
+            return f"{export_id[:19]} · {len(files)} 文件"
         check("11 PDF 导出真链（异步 job，playwright chromium）", _export_pdf)
 
-        # 12. 交付包 + 字体子集 @font-face（0.9.5 挂账收尾）
+        # 12. 交付包 + 字体子集 @font-face（0.9.5）
         def _bundle_fonts():
             name = Path(project_name).name
-            entry = dict(FONT_CATALOG[0])
-            entry["source"] = entry["source"].replace(
-                "cdn.jsdelivr.net", "unpkg.com").replace(
-                "fontsource/fonts", "npm/@fontsource/noto-sans-sc@5.0.18/files")
-            try:
-                fetch_font(entry, Path.home() / "htmlninefox-output", timeout=45)
-            except Exception as error:  # noqa: BLE001
-                if not any((Path.home() / "htmlninefox-output" / ".settings" / "fonts").glob("*.woff2")):
-                    raise
+            if not _write_fixture_font(sandbox / ".settings" / "fonts"):
+                return "SKIP：fontTools 未安装，字体内嵌链未验证"
             data, code = api.post("/api/exports/bundle", {"project_name": name},
                                   timeout=60)
             assert code in (200, 202), (code, str(data)[:200])
             if code == 202:
-                job = wait_job(data["job"]["id"])
-                data = job.get("result") or {}
-            assert data.get("ok"), str(data)[:200]
+                data = wait_job(data["job"]["id"]).get("result") or {}
             fonts = data.get("fonts") or {}
-            assert fonts.get("embedded"), f"字体内嵌报告空: {fonts}"
+            embedded = fonts.get("embedded") or []
+            assert embedded, f"字体内嵌报告空: {fonts}"
             zip_path = Path(data["zip"])
-            assert zip_path.is_file(), zip_path
+            assert _inside(zip_path, sandbox), f"交付包落在沙盒之外：{zip_path}"
             with zipfile.ZipFile(zip_path) as zf:
                 html = zf.read("output.html").decode("utf-8")
             assert "@font-face" in html and "data:font/woff;base64," in html, \
                 "交付包 zip 内无子集字体"
-            sizes = ", ".join(f"{e['family']} {e['bytes'] // 1024}KB"
-                              for e in fonts["embedded"])
-            return f"fonts=[{sizes}], zip {zip_path.stat().st_size // 1024}KB 内含 @font-face ✓"
-        check("12 交付包字体子集 @font-face 实证 (0.9.5 挂账收尾)", _bundle_fonts)
+            sizes = ", ".join(f"{e['family']} {e['bytes'] // 1024}KB" for e in embedded)
+            return f"fonts=[{sizes}] · zip {zip_path.stat().st_size // 1024}KB · 现场造的夹具字体"
+        check("12 交付包字体子集 @font-face 实证 (0.9.5)", _bundle_fonts)
 
         # 13. 多页站点：analyze 识别 + generate site=true → 三页落盘导航可达 (0.9.7)
         def _site_plan():
             data, code = api.post("/api/analyze", {
                 "prompt": "做一个智能水杯官网，含产品详情"})
             assert code == 200 and data.get("site_plan"), (code, str(data)[:150])
-            plan = data["site_plan"]
-            assert [p["slug"] for p in plan["pages"]] == ["index", "details", "about"]
+            assert [p["slug"] for p in data["site_plan"]["pages"]] == \
+                ["index", "details", "about"]
             return "site_plan 三页配方 ✓"
         check("13 analyze 识别站点 brief → site_plan (0.9.7)", _site_plan)
 
@@ -292,30 +339,22 @@ def main() -> int:
             data, code = api.post("/api/generate", {
                 "prompt": "做一个智能水杯的产品官网", "site": True}, timeout=300)
             assert code == 200 and data.get("ok"), (code, str(data)[:200])
-            name = Path(data["project"]).name
-            site_dir = Path.home() / "htmlninefox-output" / name / "site"
+            site_dir = Path(data["project"]) / "site"
             pages = {}
             for slug in ("index", "details", "about"):
-                f = site_dir / f"{slug}.html"
-                assert f.is_file(), f"缺 {f}"
-                pages[slug] = f.read_text(encoding="utf-8")
-            sj = site_dir / "site.json"
-            assert sj.is_file(), "缺 site.json"
-            parsed = json.loads(sj.read_text(encoding="utf-8"))
+                pages[slug] = (site_dir / f"{slug}.html").read_text(encoding="utf-8")
+            parsed = json.loads((site_dir / "site.json").read_text(encoding="utf-8"))
             assert parsed.get("kind") == "site" and len(parsed.get("pages")) == 3
-            # 导航互达：每页都有到其他两页的相对链接
             for slug, html in pages.items():
                 assert 'data-site-nav="1"' in html, f"{slug} 无站点导航"
                 for other in ("index", "details", "about"):
                     href = "./index.html" if other == "index" else f"./{other}.html"
                     assert f'href="{href}"' in html, f"{slug} 缺到 {other} 的链接"
-            # 交付包含站点（zip 结构）
-            data, code = api.post("/api/exports/bundle", {"project_name": name},
-                                  timeout=60)
+            data, code = api.post("/api/exports/bundle", {
+                "project_name": Path(data["project"]).name}, timeout=60)
             assert code in (200, 202), (code, str(data)[:150])
             if code == 202:
-                job = wait_job(data["job"]["id"])
-                data = job.get("result") or {}
+                data = wait_job(data["job"]["id"]).get("result") or {}
             with zipfile.ZipFile(Path(data["zip"])) as zf:
                 for arc in ("site/index.html", "site/details.html",
                             "site/about.html", "site/site.json"):
@@ -326,6 +365,12 @@ def main() -> int:
     finally:
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
                        capture_output=True)
+        if args.keep:
+            print(f"(沙盒保留：{sandbox})")
+        else:
+            shutil.rmtree(sandbox, ignore_errors=True)
+            if sandbox.exists():
+                print(f"!! 沙盒未能删净：{sandbox}")
 
     print()
     fails = 0
@@ -334,12 +379,6 @@ def main() -> int:
             fails += 1
         print(f"{item}  [{status}]  {note}")
     print(f"\n== {len(RESULTS) - fails}/{len(RESULTS)} PASS ==")
-    if not args.keep and project_name:
-        import shutil
-        target = Path.home() / "htmlninefox-output" / Path(project_name).name
-        if target.is_dir():
-            shutil.rmtree(target, ignore_errors=True)
-        print("(巡检项目已清理；--keep 保留)")
     return 1 if fails else 0
 
 

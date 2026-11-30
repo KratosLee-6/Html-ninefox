@@ -3,454 +3,647 @@
   "items": [
     {
       "id": "guizang-editorial-ink",
-      "name": "归藏 · 电子墨水发布会",
+      "name": "墨屏 Note · 电子墨水阅读器发布会",
       "intent": "deck",
       "preset_id": "guizang-magazine",
-      "category": "editorial",
+      "category": "launch",
       "origin": "归藏式电子杂志方法 · Html九尾狐原创演示",
-      "description": "暖纸、衬线大字、章节节奏与数据大字报，适合发布会和观点分享。",
+      "description": "杂志风产品发布会：衬线大标题、设备假屏、带走势图的数据页、十年时间线——适合硬件与新品的克制叙事。",
       "pages": [
         {
           "id": "cover",
           "name": "封面",
-          "headline": "把复杂创作，折叠成一条清晰路径",
-          "kicker": "HTML NATIVE · VOL.01",
-          "block_id": "cover"
+          "headline": "把一整座图书馆， 装进 一张纸 里",
+          "kicker": "纸间科技 · 2026 冬季发布会",
+          "block_id": "cover",
+          "layout": "cover"
         },
         {
           "id": "problem",
           "name": "问题",
-          "headline": "模板很多，但选择仍然像猜谜",
-          "kicker": "WHY NOW",
-          "block_id": "problem"
+          "headline": "我们每天盯着屏幕 4 小时， 却读不完 20 页 书",
+          "kicker": "",
+          "block_id": "problem",
+          "layout": "statement"
         },
         {
           "id": "solution",
-          "name": "解法",
-          "headline": "从输入、分析、推荐到生成，一次完成",
-          "kicker": "THE SYSTEM",
-          "block_id": "solution"
+          "name": "方案",
+          "headline": "像纸一样安静， 像图书馆一样大",
+          "kicker": "",
+          "block_id": "solution",
+          "layout": "split"
         },
         {
           "id": "metrics",
           "name": "数据",
-          "headline": "6×4",
-          "kicker": "REAL TEMPLATES / PAGE RECIPES",
-          "block_id": "metrics"
+          "headline": "比一代更轻，也更持久",
+          "kicker": "",
+          "block_id": "metrics",
+          "layout": "stats"
         },
         {
           "id": "roadmap",
-          "name": "路线",
-          "headline": "看见 → 选择 → 组合 → 生成",
-          "kicker": "WORKFLOW",
-          "block_id": "roadmap"
+          "name": "时间线",
+          "headline": "从一块工程屏，到今天这一台",
+          "kicker": "",
+          "block_id": "roadmap",
+          "layout": "timeline"
         },
         {
           "id": "ending",
           "name": "结尾",
-          "headline": "不是更多按钮，而是更少猜测",
-          "kicker": "HTML 九尾狐",
-          "block_id": "ending"
+          "headline": "翻开 第一页",
+          "kicker": "AVAILABLE NOW",
+          "block_id": "ending",
+          "layout": "close"
         }
       ],
       "file": "guizang-editorial-ink.html",
       "license": "original",
       "tone": "editorial",
-      "family": "guizang"
+      "family": "guizang",
+      "tokens": {
+        "bg": "#F4EFE5",
+        "surface": "#FFFDF8",
+        "text": "#211D16",
+        "muted": "#7A7263",
+        "primary": "#B4530A",
+        "primary_text": "#FFFDF8",
+        "accent": "#3F6C51",
+        "border": "#E5DDCE",
+        "radius": "4px",
+        "font_body": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "font_display": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "space": "88px"
+      },
+      "kit": 1
     },
     {
       "id": "guizang-indigo-research",
-      "name": "归藏 · 靛蓝研究档案",
+      "name": "星野 · 2026 用户调研年报",
       "intent": "deck",
       "preset_id": "fox-soft-silver",
       "category": "research",
       "origin": "柔和银灰基调 · Html九尾狐原创演示（方法参考：归藏式编辑设计）",
-      "description": "柔和银灰研究档案：研究编号与证据网格，适合研究简报与周度汇报（deck 同质化重排：原 guizang-magazine）。",
+      "description": "调研报告：编码表假窗、四步研究法、带引语面板的发现页、带走势图的核心指标——用数据讲结论。",
       "pages": [
         {
           "id": "cover",
-          "name": "研究封面",
-          "headline": "AI 原生创作工具的下一种工作方式",
-          "kicker": "FIELD NOTES · 2026",
-          "block_id": "cover"
+          "name": "封面",
+          "headline": "1,284 次访谈之后， 我们改了 三个 判断",
+          "kicker": "用户研究组 · 年度报告",
+          "block_id": "cover",
+          "layout": "cover"
         },
         {
           "id": "problem",
-          "name": "观察",
-          "headline": "工具不是缺少功能，而是缺少编排",
-          "kicker": "OBSERVATION",
-          "block_id": "problem"
+          "name": "被推翻的判断",
+          "headline": "三个被数据 推翻 的判断",
+          "kicker": "",
+          "block_id": "problem",
+          "layout": "statement"
         },
         {
           "id": "solution",
-          "name": "模型",
-          "headline": "需求、素材、模型与产物形成可追踪图谱",
-          "kicker": "MODEL",
-          "block_id": "solution"
+          "name": "研究方法",
+          "headline": "我们怎么问",
+          "kicker": "",
+          "block_id": "solution",
+          "layout": "steps"
         },
         {
           "id": "demo",
-          "name": "证据",
-          "headline": "每个选择都能预览，每次生成都能复用",
-          "kicker": "EVIDENCE",
-          "block_id": "demo"
+          "name": "发现",
+          "headline": "访谈告诉我们的事",
+          "kicker": "",
+          "block_id": "demo",
+          "layout": "showcase"
         },
         {
           "id": "metrics",
-          "name": "指标",
-          "headline": "87%",
-          "kicker": "LESS GUESSING / MORE MAKING",
-          "block_id": "metrics"
+          "name": "核心指标",
+          "headline": "几个值得记住的数字",
+          "kicker": "",
+          "block_id": "metrics",
+          "layout": "stats"
         },
         {
           "id": "ending",
-          "name": "结论",
-          "headline": "把经验沉淀为下一次创作的起点",
-          "kicker": "CONCLUSION",
-          "block_id": "ending"
+          "name": "结尾",
+          "headline": "把听到的话， 变成 明年的路线",
+          "kicker": "NEXT",
+          "block_id": "ending",
+          "layout": "close"
         }
       ],
       "file": "guizang-indigo-research.html",
       "license": "original",
       "tone": "editorial",
-      "family": "fox"
+      "family": "fox",
+      "tokens": {
+        "bg": "#ECEDEA",
+        "surface": "#F8F8F5",
+        "text": "#292D31",
+        "muted": "#767B80",
+        "primary": "#407D70",
+        "primary_text": "#FFFFFF",
+        "accent": "#D88B5B",
+        "border": "#D2D5D1",
+        "radius": "20px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter Tight','Inter','PingFang SC',sans-serif",
+        "space": "88px"
+      },
+      "kit": 1
     },
     {
       "id": "guizang-swiss-signal",
-      "name": "归藏 · 瑞士信号系统",
+      "name": "路线 · 第四季度路线评审",
       "intent": "deck",
       "preset_id": "fox-swiss-signal",
-      "category": "swiss",
+      "category": "review",
       "origin": "归藏瑞士网格方法 · Html九尾狐原创演示",
-      "description": "12 栏网格、单一锚点色、极致字号对比，适合产品战略和高密度汇报。",
+      "description": "瑞士国际主义版式：零圆角、巨字水印、直给的数字——适合季度评审、OKR 复盘这类要把话说清楚的场合。",
       "pages": [
         {
           "id": "cover",
-          "name": "信号封面",
-          "headline": "HTML / SKILL / CANVAS",
-          "kicker": "SYSTEM 01",
-          "block_id": "cover"
+          "name": "封面",
+          "headline": "第四季度 路线评审",
+          "kicker": "PRODUCT · ROADMAP REVIEW",
+          "block_id": "cover",
+          "layout": "cover"
         },
         {
           "id": "problem",
-          "name": "原则",
-          "headline": "一份作品，只保留一个视觉锚点",
-          "kicker": "RULE 01",
-          "block_id": "problem"
+          "name": "上季度",
+          "headline": "做得多， 交付得少",
+          "kicker": "",
+          "block_id": "problem",
+          "layout": "statement"
         },
         {
           "id": "solution",
-          "name": "结构",
-          "headline": "12 COL GRID",
-          "kicker": "RULE 02",
-          "block_id": "solution"
+          "name": "三个决定",
+          "headline": "第四季度的三个决定",
+          "kicker": "",
+          "block_id": "solution",
+          "layout": "tiles"
         },
         {
           "id": "metrics",
-          "name": "数据",
-          "headline": "24",
-          "kicker": "LAYOUTS READY",
-          "block_id": "metrics"
+          "name": "本季度目标",
+          "headline": "月底拿这几个数字对账",
+          "kicker": "",
+          "block_id": "metrics",
+          "layout": "stats"
         },
         {
           "id": "roadmap",
-          "name": "路径",
-          "headline": "INPUT → ANALYZE → COMPOSE → BUILD",
-          "kicker": "PIPELINE",
-          "block_id": "roadmap"
+          "name": "排期",
+          "headline": "五件事，五个负责人",
+          "kicker": "",
+          "block_id": "roadmap",
+          "layout": "list"
         },
         {
           "id": "ending",
-          "name": "结束",
-          "headline": "MAKE THE CHOICE VISIBLE",
-          "kicker": "END",
-          "block_id": "ending"
+          "name": "结尾",
+          "headline": "少做一件事， 做好 三件",
+          "kicker": "NEXT REVIEW",
+          "block_id": "ending",
+          "layout": "close"
         }
       ],
       "file": "guizang-swiss-signal.html",
       "license": "original",
       "tone": "techy",
-      "family": "fox-swiss"
+      "family": "fox-swiss",
+      "tokens": {
+        "bg": "#EFEFEB",
+        "surface": "#FBFBF9",
+        "text": "#151617",
+        "muted": "#5D6268",
+        "primary": "#FF6B35",
+        "primary_text": "#FFFFFF",
+        "accent": "#2257D8",
+        "border": "#AEB2B3",
+        "radius": "0px",
+        "font_body": "'Inter','Noto Sans SC','PingFang SC',sans-serif",
+        "font_display": "'Arial Narrow','Inter Tight','PingFang SC',sans-serif",
+        "space": "80px"
+      },
+      "kit": 1
     },
     {
       "id": "guizang-kraft-story",
-      "name": "归藏 · 牛皮纸品牌故事",
+      "name": "拾光 · 品牌十年故事",
       "intent": "deck",
       "preset_id": "guizang-magazine",
       "category": "story",
       "origin": "归藏式叙事版式 · Html九尾狐原创演示",
-      "description": "牛皮纸、档案编号、时间线与引用页，适合品牌故事、文化和人文内容。",
+      "description": "牛皮纸色调的品牌故事：配方卡假窗、顾客引语、五年段时间线——适合周年、品牌手册这类有人情味的叙事。",
       "pages": [
         {
           "id": "cover",
-          "name": "故事封面",
-          "headline": "一只九尾狐，如何学会编排创作",
-          "kicker": "ARCHIVE · 09",
-          "block_id": "cover"
+          "name": "封面",
+          "headline": "从一台家用烤箱， 到 十二家 门店",
+          "kicker": "拾光面包 · 2016 — 2026",
+          "block_id": "cover",
+          "layout": "cover"
         },
         {
           "id": "problem",
-          "name": "起点",
-          "headline": "最早的问题，是每次都从空白开始",
-          "kicker": "ORIGIN",
-          "block_id": "problem"
+          "name": "2019",
+          "headline": "最难的那一年， 我们差点把酵母换了",
+          "kicker": "",
+          "block_id": "problem",
+          "layout": "statement"
         },
         {
           "id": "solution",
-          "name": "转折",
-          "headline": "模板不是答案，模板是可以修改的经验",
-          "kicker": "TURNING POINT",
-          "block_id": "solution"
+          "name": "没变的三件事",
+          "headline": "十年没变的三件事",
+          "kicker": "",
+          "block_id": "solution",
+          "layout": "tiles"
         },
         {
           "id": "demo",
-          "name": "档案",
-          "headline": "文字、图片、文件与技能被放进同一张地图",
-          "kicker": "ARCHIVE",
-          "block_id": "demo"
+          "name": "顾客的话",
+          "headline": "有些人买了很多年",
+          "kicker": "",
+          "block_id": "demo",
+          "layout": "quote"
         },
         {
           "id": "roadmap",
-          "name": "时间线",
-          "headline": "记录选择，也记录为什么这样选择",
-          "kicker": "TIMELINE",
-          "block_id": "roadmap"
+          "name": "十年",
+          "headline": "十年，五个节点",
+          "kicker": "",
+          "block_id": "roadmap",
+          "layout": "timeline"
         },
         {
           "id": "ending",
-          "name": "尾声",
-          "headline": "让下一次创作，从这一次继续生长",
-          "kicker": "EPILOGUE",
-          "block_id": "ending"
+          "name": "结尾",
+          "headline": "下一个十年， 还是 那炉面包",
+          "kicker": "THANK YOU",
+          "block_id": "ending",
+          "layout": "close"
         }
       ],
       "file": "guizang-kraft-story.html",
       "license": "original",
       "tone": "editorial",
-      "family": "guizang"
+      "family": "guizang",
+      "tokens": {
+        "bg": "#EBDCC3",
+        "surface": "#FBF3E4",
+        "text": "#211D16",
+        "muted": "#7A7263",
+        "primary": "#9A4A1E",
+        "primary_text": "#FFFDF8",
+        "accent": "#5F6F3A",
+        "border": "#D9C8A9",
+        "radius": "4px",
+        "font_body": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "font_display": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "space": "88px"
+      },
+      "kit": 1
     },
     {
       "id": "guizang-dune-portfolio",
-      "name": "归藏 · 沙丘作品集",
+      "name": "沙丘事务所 · 设计作品集",
       "intent": "landing",
       "preset_id": "fox-editorial-ink",
       "category": "portfolio",
       "origin": "归藏式编辑设计 · Html九尾狐原创演示",
-      "description": "沙丘中性色、编辑式留白和项目索引，适合作品集、品牌官网与设计服务。",
+      "description": "编辑风作品集：衬线标题、叠放的抽象作品图、三种合作方式、把丑话说在前面的问题表——工作室的自我介绍。",
       "pages": [
         {
           "id": "hero",
-          "name": "首页 Hero",
-          "headline": "让网页像一本可以交互的作品集",
-          "kicker": "SELECTED WORK · 2026",
-          "block_id": "hero"
+          "name": "首页",
+          "headline": "让品牌像沙丘， 长出 自己的形状",
+          "kicker": "DUNE ATELIER · 作品集 2026",
+          "block_id": "hero",
+          "layout": "cover"
         },
         {
           "id": "features",
-          "name": "项目索引",
-          "headline": "三个方向，三种不同的视觉叙事",
-          "kicker": "INDEX",
-          "block_id": "features"
+          "name": "作品",
+          "headline": "三件最近的作品",
+          "kicker": "",
+          "block_id": "features",
+          "layout": "works"
         },
         {
           "id": "pricing",
-          "name": "服务方式",
-          "headline": "从快速原型到完整视觉系统",
-          "kicker": "SERVICE",
-          "block_id": "pricing"
+          "name": "合作方式",
+          "headline": "三种合作方式",
+          "kicker": "",
+          "block_id": "pricing",
+          "layout": "compare"
         },
         {
           "id": "faq",
-          "name": "方法说明",
-          "headline": "每个页面都能被单独抽取和重新组合",
-          "kicker": "METHOD",
-          "block_id": "faq"
+          "name": "常见问题",
+          "headline": "把丑话说在前面",
+          "kicker": "",
+          "block_id": "faq",
+          "layout": "list"
         },
         {
           "id": "cta",
-          "name": "行动召唤",
-          "headline": "从一个真实模板开始，而不是空白画布",
-          "kicker": "START",
-          "block_id": "cta"
+          "name": "联系我们",
+          "headline": "聊聊你的 下一个项目",
+          "kicker": "SAY HELLO",
+          "block_id": "cta",
+          "layout": "close"
         }
       ],
       "file": "guizang-dune-portfolio.html",
       "license": "original",
       "tone": "minimal",
-      "family": "fox"
+      "family": "fox",
+      "tokens": {
+        "bg": "#F1EFE8",
+        "surface": "#E8E4DB",
+        "text": "#17191B",
+        "muted": "#696860",
+        "primary": "#173B67",
+        "primary_text": "#F7F4EC",
+        "accent": "#B95F43",
+        "border": "#BDB9AF",
+        "radius": "0px",
+        "font_body": "'Inter','Noto Sans SC','PingFang SC',sans-serif",
+        "font_display": "'Iowan Old Style','Georgia','Noto Serif SC',serif",
+        "space": "96px"
+      },
+      "kit": 1
     },
     {
       "id": "pixel-garden-product",
-      "name": "九尾狐 · 像素花园产品页",
+      "name": "像素花园 · 创作工作台产品页",
       "intent": "landing",
       "preset_id": "fox-pixel-garden",
       "category": "product",
       "origin": "Html九尾狐 Pixel Garden 原创模板",
-      "description": "像素密度更细的花园界面、模块化内容和双层卡片，适合工具产品与创作平台。",
+      "description": "像素花园自己的产品页：像素马赛克底纹、工作台假窗、六个能力卡——把「放进画布到交付」讲成一条线。",
       "pages": [
         {
           "id": "hero",
-          "name": "首页 Hero",
-          "headline": "把灵感拖进画布，让它长成真正的 HTML",
-          "kicker": "PIXEL GARDEN",
-          "block_id": "hero"
+          "name": "首页",
+          "headline": "把材料放进画布， 拖成 能交付的网页",
+          "kicker": "PIXEL GARDEN · 像素花园",
+          "block_id": "hero",
+          "layout": "cover"
         },
         {
           "id": "features",
-          "name": "能力矩阵",
-          "headline": "真实预览、智能推荐、自由组合",
-          "kicker": "FEATURES",
-          "block_id": "features"
+          "name": "六个能力",
+          "headline": "从一句话，到能发出去的东西",
+          "kicker": "",
+          "block_id": "features",
+          "layout": "tiles"
         },
         {
           "id": "pricing",
-          "name": "使用方式",
-          "headline": "本地运行、便携包与 Web 入口",
-          "kicker": "ACCESS",
-          "block_id": "pricing"
+          "name": "数字",
+          "headline": "几个数字",
+          "kicker": "",
+          "block_id": "pricing",
+          "layout": "stats"
         },
         {
           "id": "faq",
           "name": "常见问题",
-          "headline": "API Key 由用户自己掌握，离线仍可运行",
-          "kicker": "FAQ",
-          "block_id": "faq"
+          "headline": "常见问题",
+          "kicker": "",
+          "block_id": "faq",
+          "layout": "list"
         },
         {
           "id": "cta",
-          "name": "开始创作",
-          "headline": "输入一句需求，选择推荐或自己编排",
-          "kicker": "CREATE",
-          "block_id": "cta"
+          "name": "开始",
+          "headline": "从 一句话 开始",
+          "kicker": "START",
+          "block_id": "cta",
+          "layout": "close"
         }
       ],
       "file": "pixel-garden-product.html",
       "license": "original",
       "tone": "vibrant",
-      "family": "fox"
+      "family": "fox",
+      "tokens": {
+        "bg": "#F3F0E8",
+        "surface": "#FFFDF7",
+        "text": "#11253B",
+        "muted": "#5E716F",
+        "primary": "#173C8F",
+        "primary_text": "#F8F5EA",
+        "accent": "#49B894",
+        "border": "#B8C8BD",
+        "radius": "3px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Iowan Old Style','Georgia','Noto Serif SC',serif",
+        "space": "92px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-vibrant-poster",
-      "name": "九尾狐 · 高活力活动海报",
+      "name": "霓虹 · 城市夜跑活动海报",
       "intent": "poster",
       "preset_id": "vibrant-poster",
       "category": "event",
       "origin": "Html九尾狐原创演示",
       "license": "original",
-      "description": "深紫底大字报、玫瑰主色与荧光黄点缀，适合活动预告与报名页，主视觉加流程两页。",
+      "description": "高活力活动海报：巨字主视觉、霓虹光斑、楼群剪影、三格信息带——夜跑、派对、音乐节这类要一眼被看见的活动。",
       "pages": [
         {
           "id": "poster",
           "name": "主视觉",
-          "headline": "把方案贴成网页",
-          "kicker": "LIVE · RSVP",
-          "block_id": "cover"
+          "headline": "荧光 夜跑",
+          "kicker": "11 · 29 · 周六 · 20:00 开跑",
+          "block_id": "cover",
+          "layout": "poster"
         },
         {
           "id": "details",
-          "name": "流程",
-          "headline": "三个演示 一次答疑",
-          "kicker": "AGENDA",
-          "block_id": "roadmap"
+          "name": "路线",
+          "headline": "",
+          "kicker": "",
+          "block_id": "roadmap",
+          "layout": "splitband"
         }
       ],
       "file": "fox-vibrant-poster.html",
       "tone": "vibrant",
-      "family": "vibrant"
+      "family": "vibrant",
+      "tokens": {
+        "bg": "#12061F",
+        "surface": "#1D0B33",
+        "text": "#FFF7ED",
+        "muted": "#C4B5FD",
+        "primary": "#F43F5E",
+        "primary_text": "#FFFFFF",
+        "accent": "#FACC15",
+        "border": "#3B1358",
+        "radius": "16px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "56px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-shadcn-dashboard",
-      "name": "九尾狐 · shadcn 内容交付看板",
+      "name": "星野 · 内容交付看板",
       "intent": "dashboard",
       "preset_id": "shadcn-dashboard",
       "category": "metrics",
       "origin": "Html九尾狐原创演示",
       "license": "original",
-      "description": "中性暗色数据面板：KPI 卡、周交付柱状与导出明细表，适合运营与渠道复盘（演示数据）。",
+      "description": "深色高密度看板：折线趋势、按意图的环图、全宽明细表——运营团队盯交付用。",
       "pages": [
         {
           "id": "overview",
-          "name": "概览",
-          "headline": "内容交付看板",
-          "kicker": "OVERVIEW",
-          "block_id": "metrics"
+          "name": "总览",
+          "headline": "本周交付总览",
+          "kicker": "",
+          "block_id": "metrics",
+          "layout": "dash"
         },
         {
           "id": "details",
           "name": "明细",
-          "headline": "渠道明细与值班备注",
-          "kicker": "DETAILS",
-          "block_id": "table"
+          "headline": "渠道与负责人明细",
+          "kicker": "",
+          "block_id": "table",
+          "layout": "dash"
         }
       ],
       "file": "fox-shadcn-dashboard.html",
       "tone": "dark",
-      "family": "shadcn"
+      "family": "shadcn",
+      "tokens": {
+        "bg": "#09090B",
+        "surface": "#111113",
+        "text": "#FAFAFA",
+        "muted": "#A1A1AA",
+        "primary": "#10B981",
+        "primary_text": "#052E22",
+        "accent": "#F59E0B",
+        "border": "#27272A",
+        "radius": "12px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "48px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-doc-clean-brief",
-      "name": "九尾狐 · Stripe 风接入说明",
+      "name": "暖行保温杯 · 使用说明书",
       "intent": "doc",
       "preset_id": "doc-clean",
       "category": "manual",
       "origin": "Html九尾狐原创演示",
       "license": "original",
-      "description": "白底专业文档：编号步骤、代码块与格式对照表，适合接入说明、操作手册与内部规范。",
+      "description": "消费品说明书：左侧目录、编号步骤、勾选清单、规格表——开箱即用的那种清楚。",
       "pages": [
         {
           "id": "cover",
-          "name": "封面",
-          "headline": "把内容交付接进你的流程",
-          "kicker": "DOC V3",
-          "block_id": "cover"
+          "name": "开箱",
+          "headline": "暖行 R2 · 使用说明书",
+          "kicker": "开始使用",
+          "block_id": "cover",
+          "layout": "doc"
         },
         {
           "id": "howto",
-          "name": "步骤",
-          "headline": "三步接入",
-          "kicker": "HOW-TO",
-          "block_id": "solution"
+          "name": "日常使用",
+          "headline": "三档控温与清洁保养",
+          "kicker": "日常使用",
+          "block_id": "solution",
+          "layout": "doc"
         },
         {
           "id": "reference",
-          "name": "参考",
-          "headline": "交付格式与边界",
-          "kicker": "REFERENCE",
-          "block_id": "roadmap"
+          "name": "规格参数",
+          "headline": "规格参数与常见问题",
+          "kicker": "参考",
+          "block_id": "roadmap",
+          "layout": "doc"
         }
       ],
       "file": "fox-doc-clean-brief.html",
       "tone": "professional",
-      "family": "doc-clean"
+      "family": "doc-clean",
+      "tokens": {
+        "bg": "#FFFFFF",
+        "surface": "#F6F8FA",
+        "text": "#0F172A",
+        "muted": "#64748B",
+        "primary": "#635BFF",
+        "primary_text": "#FFFFFF",
+        "accent": "#0EA5E9",
+        "border": "#E2E8F0",
+        "radius": "8px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "64px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-swiss-archdoc",
-      "name": "九尾狐 · 瑞士信号架构文档",
+      "name": "星洲 · 内容交付平台架构说明",
       "intent": "archdoc",
       "preset_id": "fox-swiss-signal",
-      "category": "adr",
+      "category": "architecture",
       "origin": "Html九尾狐原创演示",
       "license": "original",
-      "description": "灰白直角、安全橙强调：五段架构总览图加 ADR 决策记录表，适合系统说明与技术评审。",
+      "description": "瑞士风架构说明：五层分层图、数据流、右侧两条铁律、决策记录表——给新同事讲清楚系统怎么搭的。",
       "pages": [
         {
           "id": "architecture",
-          "name": "架构总览",
-          "headline": "六段流水线 两个铁律",
-          "kicker": "ADR-2026-10",
-          "block_id": "cover"
+          "name": "分层",
+          "headline": "五层结构， 两个铁律",
+          "kicker": "",
+          "block_id": "cover",
+          "layout": "arch"
         },
         {
           "id": "decisions",
           "name": "决策记录",
-          "headline": "已采纳的架构决策",
-          "kicker": "DECISIONS",
-          "block_id": "table"
+          "headline": "已经采纳的五个决定",
+          "kicker": "",
+          "block_id": "table",
+          "layout": "list"
         }
       ],
       "file": "fox-swiss-archdoc.html",
       "tone": "professional",
-      "family": "fox-swiss"
+      "family": "fox-swiss",
+      "tokens": {
+        "bg": "#EFEFEB",
+        "surface": "#FBFBF9",
+        "text": "#151617",
+        "muted": "#5D6268",
+        "primary": "#FF6B35",
+        "primary_text": "#FFFFFF",
+        "accent": "#2257D8",
+        "border": "#AEB2B3",
+        "radius": "0px",
+        "font_body": "'Inter','Noto Sans SC','PingFang SC',sans-serif",
+        "font_display": "'Arial Narrow','Inter Tight','PingFang SC',sans-serif",
+        "space": "80px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-vercel-landing",
@@ -460,7 +653,7 @@
       "category": "product",
       "origin": "Vercel 暗夜基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "深色开发者产品首页：即时预览/原子回滚/日志流三支柱 + 数字证明页，适合工具与平台类产品。",
+      "description": "深色开发者产品页：产品假窗、带日志实物块的三支柱卡、带走势图的数字页——适合工具与平台类产品的技术叙事。",
       "tone": "dark",
       "family": "vercel",
       "file": "fox-vercel-landing.html",
@@ -468,24 +661,51 @@
         {
           "id": "hero",
           "name": "首页",
-          "block_id": "hero"
+          "headline": "构建、预览、上线 一次提交全完成",
+          "kicker": "XINGYE DEPLOY · 2026",
+          "block_id": "hero",
+          "layout": "cover"
         },
         {
           "id": "features",
-          "name": "能力",
-          "block_id": "features"
+          "name": "三条支柱",
+          "headline": "三条支柱，撑住每一次上线",
+          "kicker": "",
+          "block_id": "features",
+          "layout": "tiles"
         },
         {
           "id": "metrics",
           "name": "数字",
-          "block_id": "metrics"
+          "headline": "数字自己说话",
+          "kicker": "",
+          "block_id": "metrics",
+          "layout": "stats"
         },
         {
           "id": "cta",
-          "name": "开始",
-          "block_id": "cta"
+          "name": "开始使用",
+          "headline": "把第一次部署 压到 五分钟 以内",
+          "kicker": "GET STARTED",
+          "block_id": "cta",
+          "layout": "close"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#0A0A0B",
+        "surface": "#141415",
+        "text": "#EDEDED",
+        "muted": "#8F8F8F",
+        "primary": "#4F46E5",
+        "primary_text": "#FFFFFF",
+        "accent": "#22D3EE",
+        "border": "#26262A",
+        "radius": "8px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "64px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-linear-doc",
@@ -495,7 +715,7 @@
       "category": "guide",
       "origin": "Linear 浅色基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "克制浅色接入文档：三步接入/接口参考/常见问题，行式条目适合工程师快速扫读。",
+      "description": "克制浅色接入文档：左侧目录、编号步骤卡、带语法高亮的接口清单、键帽标注——工程师扫一眼就能动手。",
       "tone": "minimal",
       "family": "linear",
       "file": "fox-linear-doc.html",
@@ -503,29 +723,53 @@
         {
           "id": "overview",
           "name": "快速开始",
-          "block_id": "overview"
+          "headline": "三步完成接入",
+          "kicker": "GETTING STARTED",
+          "block_id": "overview",
+          "layout": "doc"
         },
         {
           "id": "api",
-          "name": "接口",
-          "block_id": "api"
+          "name": "接口参考",
+          "headline": "核心接口一览",
+          "kicker": "API REFERENCE",
+          "block_id": "api",
+          "layout": "doc"
         },
         {
           "id": "faq",
-          "name": "FAQ",
-          "block_id": "faq"
+          "name": "常见问题",
+          "headline": "常见问题",
+          "kicker": "FAQ",
+          "block_id": "faq",
+          "layout": "doc"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#FBFBFA",
+        "surface": "#FFFFFF",
+        "text": "#1A1A1A",
+        "muted": "#6B6F76",
+        "primary": "#5E6AD2",
+        "primary_text": "#FFFFFF",
+        "accent": "#0EA5E9",
+        "border": "#E8E8E4",
+        "radius": "10px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "72px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-duotone-poster",
-      "name": "九尾狐 · 双色调展览海报",
+      "name": "双色 · 城市摄影双年展海报",
       "intent": "poster",
       "preset_id": "fox-duotone-studio",
       "category": "event",
       "origin": "双色调工作室基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "双色调分栏展览海报：双城巡展与参观指南，左右色块各自承载一座城市的信息。",
+      "description": "双色调展览海报：两枚满幅色圆、克制的巨字、三格信息带——展览、艺术节的留白感。",
       "tone": "editorial",
       "family": "fox",
       "file": "fox-duotone-poster.html",
@@ -533,14 +777,35 @@
         {
           "id": "poster",
           "name": "主视觉",
-          "block_id": "poster"
+          "headline": "两种颜色， 一座城",
+          "kicker": "2026 · 12 · 05 — 2027 · 01 · 18",
+          "block_id": "poster",
+          "layout": "poster"
         },
         {
           "id": "details",
-          "name": "参观指南",
-          "block_id": "details"
+          "name": "参观",
+          "headline": "",
+          "kicker": "",
+          "block_id": "details",
+          "layout": "splitband"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#F4F2EC",
+        "surface": "#FBFAF6",
+        "text": "#23262B",
+        "muted": "#70747C",
+        "primary": "#3477F6",
+        "primary_text": "#FFFFFF",
+        "accent": "#F0B24D",
+        "border": "#D9D9D4",
+        "radius": "14px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter Tight','Inter','PingFang SC',sans-serif",
+        "space": "84px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-soft-dashboard",
@@ -550,7 +815,7 @@
       "category": "ops",
       "origin": "柔和银灰基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "柔和银灰数据面板：指标卡/漏斗/服务健康三页，长时值守不刺眼。",
+      "description": "柔和银灰数据面板：应用外框、带走势图的 KPI 卡、柱状与环图并排、漏斗与明细条——长时间值守不刺眼。",
       "tone": "professional",
       "family": "fox",
       "file": "fox-soft-dashboard.html",
@@ -558,19 +823,43 @@
         {
           "id": "overview",
           "name": "总览",
-          "block_id": "overview"
+          "headline": "客户成功总览",
+          "kicker": "",
+          "block_id": "overview",
+          "layout": "dash"
         },
         {
           "id": "funnel",
           "name": "漏斗",
-          "block_id": "funnel"
+          "headline": "从开通到续约",
+          "kicker": "",
+          "block_id": "funnel",
+          "layout": "dash"
         },
         {
           "id": "health",
           "name": "健康",
-          "block_id": "health"
+          "headline": "服务健康",
+          "kicker": "",
+          "block_id": "health",
+          "layout": "dash"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#ECEDEA",
+        "surface": "#F8F8F5",
+        "text": "#292D31",
+        "muted": "#767B80",
+        "primary": "#407D70",
+        "primary_text": "#FFFFFF",
+        "accent": "#D88B5B",
+        "border": "#D2D5D1",
+        "radius": "20px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter Tight','Inter','PingFang SC',sans-serif",
+        "space": "88px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-vercel-archdoc",
@@ -580,7 +869,7 @@
       "category": "adr",
       "origin": "Vercel 暗夜基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "暗色架构决策记录（ADR）：背景/决策/代价与护栏三页，适合技术评审与留档。",
+      "description": "暗色架构决策记录：压测终端、正文加侧栏元数据的记录页、代价与护栏表——技术评审与留档用。",
       "tone": "techy",
       "family": "vercel",
       "file": "fox-vercel-archdoc.html",
@@ -588,29 +877,53 @@
         {
           "id": "context",
           "name": "背景",
-          "block_id": "context"
+          "headline": "为什么导出层 要一个 独立队列",
+          "kicker": "",
+          "block_id": "context",
+          "layout": "split"
         },
         {
           "id": "decision",
           "name": "决策",
-          "block_id": "decision"
+          "headline": "",
+          "kicker": "",
+          "block_id": "decision",
+          "layout": "record"
         },
         {
           "id": "tradeoffs",
           "name": "代价",
-          "block_id": "tradeoffs"
+          "headline": "代价与护栏",
+          "kicker": "",
+          "block_id": "tradeoffs",
+          "layout": "list"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#0A0A0B",
+        "surface": "#141415",
+        "text": "#EDEDED",
+        "muted": "#8F8F8F",
+        "primary": "#4F46E5",
+        "primary_text": "#FFFFFF",
+        "accent": "#22D3EE",
+        "border": "#26262A",
+        "radius": "8px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "64px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-pixel-poster",
-      "name": "九尾狐 · 像素花园直播海报",
+      "name": "像素花园 · 夜谈直播海报",
       "intent": "poster",
       "preset_id": "fox-pixel-garden",
       "category": "event",
       "origin": "像素花园基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "像素质感直播海报：主视觉与当晚流程，颗粒底纹配高活力撞色。",
+      "description": "像素质感的直播海报：马赛克底纹、直给的大字、三格信息带——直播、线上分享会、工作坊。",
       "tone": "vibrant",
       "family": "fox",
       "file": "fox-pixel-poster.html",
@@ -618,14 +931,35 @@
         {
           "id": "poster",
           "name": "主视觉",
-          "block_id": "poster"
+          "headline": "像素花园 夜谈第一期",
+          "kicker": "11 · 21 · 周六 · 20:00 · 线上直播",
+          "block_id": "poster",
+          "layout": "poster"
         },
         {
           "id": "details",
           "name": "流程",
-          "block_id": "details"
+          "headline": "",
+          "kicker": "",
+          "block_id": "details",
+          "layout": "splitband"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#F3F0E8",
+        "surface": "#FFFDF7",
+        "text": "#11253B",
+        "muted": "#5E716F",
+        "primary": "#173C8F",
+        "primary_text": "#F8F5EA",
+        "accent": "#49B894",
+        "border": "#B8C8BD",
+        "radius": "3px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Iowan Old Style','Georgia','Noto Serif SC',serif",
+        "space": "92px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-linear-dashboard",
@@ -635,7 +969,7 @@
       "category": "ops",
       "origin": "Linear 浅色基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "浅色三列迭代看板：进行中/待办/已完成 + 燃尽与纪要，适合周报与 sprint 汇报。",
+      "description": "浅色迭代看板：三列看板卡片、燃尽折线、值班表、会议决定——周会、sprint 复盘用。",
       "tone": "minimal",
       "family": "linear",
       "file": "fox-linear-dashboard.html",
@@ -643,19 +977,51 @@
         {
           "id": "board",
           "name": "看板",
-          "block_id": "board"
+          "headline": "迭代 41 · 进行中",
+          "kicker": "",
+          "block_id": "board",
+          "layout": "board"
         },
         {
           "id": "burndown",
           "name": "燃尽",
-          "block_id": "burndown"
+          "headline": "本周燃尽",
+          "kicker": "",
+          "block_id": "burndown",
+          "layout": "stack"
+        },
+        {
+          "id": "oncall",
+          "name": "值班",
+          "headline": "下周值班表",
+          "kicker": "",
+          "block_id": "oncall",
+          "layout": "table"
         },
         {
           "id": "notes",
-          "name": "纪要",
-          "block_id": "notes"
+          "name": "决定",
+          "headline": "本周定下来的三件事",
+          "kicker": "",
+          "block_id": "notes",
+          "layout": "list"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#FBFBFA",
+        "surface": "#FFFFFF",
+        "text": "#1A1A1A",
+        "muted": "#6B6F76",
+        "primary": "#5E6AD2",
+        "primary_text": "#FFFFFF",
+        "accent": "#0EA5E9",
+        "border": "#E8E8E4",
+        "radius": "10px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "space": "72px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-guizang-doc",
@@ -665,7 +1031,7 @@
       "category": "essay",
       "origin": "归藏式编辑设计 · Html九尾狐原创演示（AGPL-out-of-scope：clean-room 原创）",
       "license": "AGPL-out-of-scope",
-      "description": "杂志感长文页：封面/论证/结语三页，衬线正文 + 引言拉排，适合深度内容与专栏。",
+      "description": "杂志感长文：首字下沉、两倍行高的版心、右侧引言拉排——专栏、深度内容、有观点的文章。clean-room 原创，AGPL 系只学方法不搬码。",
       "tone": "editorial",
       "family": "guizang",
       "file": "fox-guizang-doc.html",
@@ -673,19 +1039,43 @@
         {
           "id": "cover",
           "name": "封面",
-          "block_id": "cover"
+          "headline": "模板不是皮肤， 是内容的 骨架",
+          "kicker": "归藏 · 长文 · 第 07 期",
+          "block_id": "cover",
+          "layout": "cover"
         },
         {
           "id": "body",
-          "name": "论证",
-          "block_id": "body"
+          "name": "正文",
+          "headline": "",
+          "kicker": "",
+          "block_id": "body",
+          "layout": "essay"
         },
         {
           "id": "closing",
           "name": "结语",
-          "block_id": "closing"
+          "headline": "少一点装饰， 多一点 论证",
+          "kicker": "结语",
+          "block_id": "closing",
+          "layout": "close"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#F7F3EC",
+        "surface": "#FFFDF8",
+        "text": "#211D16",
+        "muted": "#7A7263",
+        "primary": "#B4530A",
+        "primary_text": "#FFFDF8",
+        "accent": "#3F6C51",
+        "border": "#E5DDCE",
+        "radius": "4px",
+        "font_body": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "font_display": "'Georgia','Noto Serif SC','Songti SC','SimSun',serif",
+        "space": "88px"
+      },
+      "kit": 1
     },
     {
       "id": "fox-soft-archdoc",
@@ -695,7 +1085,7 @@
       "category": "rfc",
       "origin": "柔和银灰基调 · Html九尾狐原创演示",
       "license": "original",
-      "description": "柔和银灰技术方案评审（RFC）：提案/备选/决定三页，适合架构与流程类决策留档。",
+      "description": "柔和的技术方案评审：问题陈述、三个备选方案并排、结论页——RFC、方案对比、选型记录。",
       "tone": "professional",
       "family": "fox",
       "file": "fox-soft-archdoc.html",
@@ -703,19 +1093,43 @@
         {
           "id": "proposal",
           "name": "提案",
-          "block_id": "proposal"
+          "headline": "外部模板库 34 套， 要不要 一次全接",
+          "kicker": "",
+          "block_id": "proposal",
+          "layout": "statement"
         },
         {
           "id": "compare",
-          "name": "备选",
-          "block_id": "compare"
+          "name": "备选方案",
+          "headline": "三种接入形态",
+          "kicker": "",
+          "block_id": "compare",
+          "layout": "compare"
         },
         {
           "id": "decision",
-          "name": "决定",
-          "block_id": "decision"
+          "name": "结论",
+          "headline": "采纳 B：精选分批",
+          "kicker": "DECISION",
+          "block_id": "decision",
+          "layout": "close"
         }
-      ]
+      ],
+      "tokens": {
+        "bg": "#ECEDEA",
+        "surface": "#F8F8F5",
+        "text": "#292D31",
+        "muted": "#767B80",
+        "primary": "#407D70",
+        "primary_text": "#FFFFFF",
+        "accent": "#D88B5B",
+        "border": "#D2D5D1",
+        "radius": "20px",
+        "font_body": "'Inter','PingFang SC','Microsoft YaHei',sans-serif",
+        "font_display": "'Inter Tight','Inter','PingFang SC',sans-serif",
+        "space": "88px"
+      },
+      "kit": 1
     }
   ]
 }

@@ -176,7 +176,10 @@ def test_gallery_api_returns_real_html_and_page_preview(api_server):
     with urllib.request.urlopen(base + item["preview_url"], timeout=10) as response:
         full_html = response.read().decode("utf-8")
     assert "data-page=\"cover\"" in full_html
-    assert "归藏" in full_html
+    # 返回的就是磁盘上那份。以前这里写死了一个模板里的词（「归藏」）当指纹——模板重做一次就红一次，
+    # 而它想验的从来不是某句文案，是「接口给的是真文件」。
+    from htmlninefox.template_gallery import GALLERY_ROOT
+    assert full_html == (GALLERY_ROOT / item["file"]).read_text(encoding="utf-8")
 
     page_url = item["pages"][0]["preview_url"]
     with urllib.request.urlopen(base + page_url, timeout=10) as response:

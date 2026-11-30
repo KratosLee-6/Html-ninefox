@@ -9,7 +9,7 @@
 <div align="center">
 
 [![App Release](https://img.shields.io/badge/app-v0.9.6-173C8F)](https://github.com/KratosLee-6/Html-ninefox/releases/tag/v0.9.6)
-[![Tests](https://img.shields.io/badge/pytest-934%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v0.9.md)
+[![Tests](https://img.shields.io/badge/pytest-973%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v0.9.md)
 [![Chromium E2E](https://img.shields.io/badge/Chromium%20E2E-22%2F22-173C8F)](docs/RELEASE-NOTES-v0.7.0.md)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-D9A441)](LICENSE)
@@ -32,6 +32,28 @@ The narrated cut ships with the v0.7.0 release and plays on the **release page**
 - **[Narrated cut · 79s (v0.7.0 release page)](https://github.com/KratosLee-6/Html-ninefox/releases/tag/v0.7.0)** — voice-over + keynote-style motion graphics + a real operating recording: paste example.com → review → adopt → decompose and generate → the page's own prose shows up in the output. Driven by the t2 keynote grammar of [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion).
 
 ![v0.7.0 explainer poster](assets/promo/poster-demo-v070.png)
+
+## 🧪 v0.9.7 → v0.9.10 · Mainline dev batches (batched for release, not yet in the app package)
+
+> These four batches are on `main` and pass the full suite, but **the app package is still 0.9.6** —
+> releases are batched, so they ship together in the next version. Slicing and decisions: [PLAN-v1.0.md](docs/PLAN-v1.0.md).
+
+**Multi-page sites → template ecosystem → all 19 templates rebuilt → letting a machine check the layout.**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/v0.9.10/gallery-pages.png" alt="Six gallery pages: keynote statement, product page, research panel, API doc, studio portfolio, event poster"><br><b>0.9.10 · Gallery design system</b><br>The 19 templates are no longer hand-written one by one: <code>gallery_kit.py</code> (23 layouts + components + art) plus 19 specs generate them with one command. Every template is its own scenario (a research annual report, an e-reader keynote, a bakery's tenth year, a design studio's portfolio…): 70 pages, 8,827 Chinese characters of original copy.</td>
+<td width="50%"><img src="assets/screenshots/v0.9.10/gallery-preview.png" alt="Enlarged preview in the workbench: template page plus its page list"><br><b>0.9.10 · Per-page visual gate</b><br>Every one of the 70 pages is measured in a browser on 7 checks — overflow, clipped text, overlapping blocks, title lines out of their box, over-shrunk mock windows, content huddled in a corner, script errors — 0 problems; break the layout on purpose and all 7 checks fire. On dark pages the primary color is lifted to ≥ 4.5:1.</td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/v0.9.10/market-wall.png" alt="Market panel: 19 templates in six content-type groups"><br><b>0.9.8 · Template ecosystem</b><br>Gallery 10 → 19 templates (at least 3 per intent), all 11 style presets on the gallery; the market panel groups by content type and filters by tone (7 options). Every thumbnail is the template itself rendered live.</td>
+<td width="50%"><b>0.9.7 · Multi-page sites</b><br>“Build a product website” → analyze proposes a three-page plan (home / details / about) → written as several single-file pages with shared tokens and site navigation; the delivery bundle holds a relative-link <code>site/</code> folder. <b>The single-file promise holds</b>: a site is an assembly layer, not a new engine.<br><br><b>0.9.9 · Visual refresh half batch + export alliance</b>: three representative templates were polished first (evidence in <code>docs/evidence/visual-refresh/</code>) and later superseded by the 0.9.10 rebuild; presentations that need further editing can be exported as native editable files.</td>
+</tr>
+</table>
+
+- **The gap, stated plainly**: the gallery is still a shop window — after picking a template, only the
+  “which pages” list reaches the artifact; the layout and colors do not follow yet. With a one-line brief
+  and AI off, the artifact is still a generic skeleton. “Pick a page, get that page” is the next batch.
 
 ## 🆕 v0.9.1 → v0.9.6 · Mainline capabilities (released with v0.9.6)
 
