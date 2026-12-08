@@ -253,6 +253,7 @@ async function loadRemoteWorkspace() {
   } catch(e) { return false; }
 }
 let cameraAnimTimer = null;
+let bootFitTimer = null;
 function stopCameraAnimation() {
   clearTimeout(cameraAnimTimer);
   cameraAnimTimer = null;
@@ -261,6 +262,7 @@ function stopCameraAnimation() {
 /* G2 相机缓动：animate=true 只用于程序化跳转（适配全部 / 定位节点 / HUD 缩放按钮 / 小地图跳转）。
    拖平移与滚轮平移必须保持 false，否则跟手会飘。 */
 function applyCamera(commit = true, animate = false) {
+  if (bootFitTimer) { clearTimeout(bootFitTimer); bootFitTimer = null; }
   if (animate && window.FoxMotion?.enabled()) {
     clearTimeout(cameraAnimTimer);
     worldEl.classList.add('is-animating');
@@ -1564,7 +1566,8 @@ async function init() {
    * 此之前的 boot 期间一直拦着；restore 路径带 restoringWorkspace 时
    * 只写本地不触发远端）。 */
   save();
-  /* 首屏适配不做相机缓动：缓动期间「渲染位置 ≠ 相机模型」，此刻的指针命中会错位 */
-  if (!restored) setTimeout(() => fitAll(false), 120);
+  /* 首屏适配不做相机缓动：缓动期间「渲染位置 ≠ 相机模型」，此刻的指针命中会错位；
+   * 若用户在这 120ms 内已手动缩放/平移，applyCamera 会清掉 bootFitTimer，避免把视口冲回去。 */
+  if (!restored) bootFitTimer = setTimeout(() => { bootFitTimer = null; fitAll(false); }, 120);
 }
 window.addEventListener('DOMContentLoaded', init);

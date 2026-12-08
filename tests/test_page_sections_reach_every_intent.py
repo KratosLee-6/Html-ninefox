@@ -129,16 +129,30 @@ def test_structure_only_page_does_not_render_blank(intent):
 
     `sections_of` drops blocks without content, so a structure-only page —
     which is what every non-open licence produces — is simply not page material.
-    The artifact is then whatever this brief supports; it must not be empty.
+    The artifact is then whatever this brief supports; it must not be empty,
+    and unrecognized page-section ids must not shadow the brief's own pages.
     """
     structure_only = [
         {"id": "page-section-1", "kind": "sections", "heading": "标题", "content": ""},
         {"id": "page-section-2", "kind": "sections", "heading": "小节", "content": ""},
     ]
-    body = body_of(render(intent, BRIEF, PRESET, {"blocks": structure_only}))
+    out = render(intent, BRIEF, PRESET, {"blocks": structure_only})
+    body = body_of(out)
     visible = re.sub(r"<script[^>]*>.*?</script>", "", body, flags=re.S)
     visible = re.sub(r"<[^>]+>", "", visible).strip()
-    assert len(visible) > 20, f"{intent} rendered blank for a structure-only page"
+    assert page_ids(out), f"{intent} rendered no pages for a structure-only page"
+    assert BRIEF["brief"]["brand"] in visible, f"{intent} rendered blank for a structure-only page: {visible!r}"
+    assert len(visible) >= 10, f"{intent} rendered too little for a structure-only page: {visible!r}"
+    assert page_ids(out) == page_ids(render(intent, BRIEF, PRESET, {})), (
+        f"{intent} structure-only blocks changed the bare-brief page set")
+
+    rich = {
+        "prompt": "狐构：把想法变成可交付的成果。核心亮点：所选即所得、零编造文案、一键导出。关键指标：响应 12ms，覆盖 98%，效率提升 60%。",
+        "brief": {**BRIEF["brief"], "summary": "从大纲到展示页一步到位，所有内容均由用户素材驱动。"},
+    }
+    assert page_ids(render(intent, rich, PRESET, {"blocks": structure_only})) == page_ids(
+        render(intent, rich, PRESET, {})), (
+        f"{intent} structure-only blocks shadowed the brief's own vocabulary pages")
 
 
 @pytest.mark.parametrize("intent", INTENTS)
