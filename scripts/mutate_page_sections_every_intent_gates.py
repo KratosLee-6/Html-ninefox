@@ -35,43 +35,41 @@ SKIP = shutil.ignore_patterns(
 # which is the more expensive kind.
 REGRESSIONS = [
     (
-        "landing 不再清空 blocks",
-        "landing.py",
-        "    if page_sections:\n        blocks = []\n",
-        "",
+        "内容池丢掉导入的页面分块",
+        "_content.py",
+        "        self.page_sections = list(sections)",
+        "        self.page_sections = []",
         "landing",
     ),
     (
-        "deck 不再为页面分块建幻灯片",
-        "deck.py",
-        "    for i, sec in enumerate(page_sections, start=1):\n"
-        "        slides.append(slide(f\"{i:02d}\", page_sections_html(\n"
-        "            [sec], section_cls=\"\", item_cls=\"card\")))\n",
-        "",
+        "页面引擎不再把队列里的分块排成页",
+        "_pages.py",
+        "        rows[at:at] = [_section_row(sec, index, style) for index, sec in enumerate(queue, len(rows) + 1)]",
+        "        pass",
         "deck",
     ),
     (
-        "archdoc 不再渲染页面分块",
-        "archdoc.py",
-        "    if page_sections:\n"
-        "        parts.append(page_sections_html(page_sections, section_cls=\"\",\n"
-        "                                        item_cls=\"card\"))\n",
-        "",
+        "页面引擎导入素材后丢掉封面/结尾骨架",
+        "_pages.py",
+        "    steps = ((first or [Step(spec.first, spec.first, {})]) if spec.first else []) + \\\n"
+        "        [s for s in steps if s.role not in (spec.first, spec.last)] + \\\n"
+        "        ((last or [Step(spec.last, spec.last, {})]) if spec.last else [])",
+        "    steps = [s for s in steps if s.role not in (spec.first, spec.last)]",
         "archdoc",
     ),
     (
-        "block_ids_of 不再丢弃未知 id",
-        "_shared.py",
-        "    return [v for v in vocabulary if v in present] or vocabulary",
-        "    return [v for v in vocabulary if v in present] or []",
-        "landing",
+        "自动模式下丢掉必出结构页（空正文结构块时看板变空白）",
+        "_pages.py",
+        "            if not (chosen.explicit or forced) and role not in spec.structural:",
+        "            if not (chosen.explicit or forced):",
+        "dashboard",
     ),
     (
-        "block_ids_of 不再回落默认词汇表",
-        "_shared.py",
-        "    return [v for v in vocabulary if v in present] or vocabulary",
-        "    return present",
-        "dashboard",
+        "显式选页不再按所选清单出页",
+        "_pages.py",
+        "    explicit = bool(steps)",
+        "    explicit = False",
+        "landing",
     ),
 ]
 

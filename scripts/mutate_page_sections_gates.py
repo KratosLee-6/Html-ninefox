@@ -16,7 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PIPELINE = ROOT / "htmlninefox" / "pipeline.py"
 SHARED = ROOT / "htmlninefox" / "generators" / "_shared.py"
-DOC = ROOT / "htmlninefox" / "generators" / "doc.py"
+CONTENT = ROOT / "htmlninefox" / "generators" / "_content.py"
+PAGES = ROOT / "htmlninefox" / "generators" / "_pages.py"
 GATE = "tests/test_page_sections_reach_output.py"
 
 try:
@@ -39,7 +40,7 @@ def _run(extra: list[str]) -> subprocess.CompletedProcess:
         env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
 
-def m_flatten_blocks_again(pipe: str, shared: str, doc: str):
+def m_flatten_blocks_again(pipe: str, shared: str, content: str, pages: str):
     """The original defect: str() every block, so structure becomes a repr."""
     old = "        if isinstance(block, str):\n            value = block.strip()\n            key = value\n        elif isinstance(block, dict):"
     if old not in pipe:
@@ -47,58 +48,50 @@ def m_flatten_blocks_again(pipe: str, shared: str, doc: str):
     new = ("        if isinstance(block, str):\n            value = block.strip()\n"
            "            key = value\n        elif isinstance(block, dict):\n"
            "            value = str(block).strip()\n            key = value\n        if False:")
-    return pipe.replace(old, new, 1), shared, doc
+    return pipe.replace(old, new, 1), shared, content, pages
 
 
-def m_blocks_of_drops_dict_ids(pipe: str, shared: str, doc: str):
+def m_blocks_of_drops_dict_ids(pipe: str, shared: str, content: str, pages: str):
     """blocks_of stops reducing a dict to its id, so every membership check in
     the six renderers misses it and a page-derived project renders nothing."""
     old = '        elif isinstance(block, dict) and block.get("id"):\n            out.append(str(block["id"]))'
     if old not in shared:
         raise MutationFailure("没找到 blocks_of 的 dict 分支")
-    return pipe, shared.replace(old, "        else:\n            pass", 1), doc
+    return pipe, shared.replace(old, "        else:\n            pass", 1), content, pages
 
 
-def m_sections_of_returns_nothing(pipe: str, shared: str, doc: str):
+def m_sections_of_returns_nothing(pipe: str, shared: str, content: str, pages: str):
     """The channel exists but carries nothing — the plumbing works and the user
-    still sees the built-in copy."""
+    still sees no imported prose."""
     old = "    return [b for b in (assets.get(\"blocks\") or [])\n            if isinstance(b, dict) and b.get(\"content\")]"
     if old not in shared:
         raise MutationFailure("没找到 sections_of 的实现")
-    return pipe, shared.replace(old, "    return []", 1), doc
+    return pipe, shared.replace(old, "    return []", 1), content, pages
 
 
-def m_doc_ignores_page_sections(pipe: str, shared: str, doc: str):
-    """doc.py keeps its own copy regardless — the channel is plumbed end to end
-    and nothing consumes it."""
-    old = "        if page_sections:"
-    if old not in doc:
-        raise MutationFailure("没找到 doc.render 里的 page_sections 分支")
-    return pipe, shared, doc.replace(old, "        if False:", 1)
+def m_engine_ignores_page_sections(pipe: str, shared: str, content: str, pages: str):
+    """内容池丢掉页面分块——通道通了但没人消费。"""
+    old = "        self.page_sections = list(sections)"
+    if old not in content:
+        raise MutationFailure("没找到 _content.Pool 里的 page_sections 赋值")
+    return pipe, shared, content.replace(old, "        self.page_sections = []", 1), pages
 
 
-def m_doc_empties_the_built_in_copy(pipe: str, shared: str, doc: str):
-    """A project asks for key_points, the page supplies none, and the built-in
-    copy comes out empty.
-
-    Two earlier versions of this were no-ops and the gate correctly stayed
-    green. Disabling the page branch changes nothing when there are no page
-    sections, because the `else` runs either way. What actually distinguishes
-    the cases is emptying the fallback itself.
-    """
-    old = '[("3 阶段", "实施路径"), ("8 周", "整体周期"), ("5 项", "关键交付物")]'
-    if old not in doc:
-        raise MutationFailure("没找到 doc.render 里 key_points 的内置文案")
-    return pipe, shared, doc.replace(old, "[]", 1)
+def m_prompt_marker_silently_dropped(pipe: str, shared: str, content: str, pages: str):
+    """选了页却没给内容时，不再出提示版——空页悄悄混过去。"""
+    old = '"prompt": True, "title": PROMPT + label,'
+    if old not in pages:
+        raise MutationFailure("没找到 _pages.prompt_bundle 里的 prompt/title 标记")
+    return pipe, shared, content, pages.replace(old, '"prompt": False, "title": label,', 1)
 
 
-def m_drop_the_id_from_the_payload(pipe: str, shared: str, doc: str):
+def m_drop_the_id_from_the_payload(pipe: str, shared: str, content: str, pages: str):
     """The id is kept out of the dict, so a renderer that wants both the id and
     the content has to reach back into the enclosing structure."""
     old = '            value = {"id": identifier, **value}'
     if old not in pipe:
         raise MutationFailure("没找到 _normalize_blocks 里写回 id 的那行")
-    return pipe.replace(old, "            value = dict(value)", 1), shared, doc
+    return pipe.replace(old, "            value = dict(value)", 1), shared, content, pages
 
 
 MUTATIONS = [
@@ -108,19 +101,19 @@ MUTATIONS = [
      m_blocks_of_drops_dict_ids, "test_membership_checks_still_see_a_dict_block_s_id"),
     ("P3 sections_of 什么都不返回",
      m_sections_of_returns_nothing, "test_the_sections_reader_returns_only_the_structured_ones"),
-    ("P4 doc.py 无视页面分块（通道通了但没人用）",
-     m_doc_ignores_page_sections,
+    ("P4 页面引擎无视页面分块（通道通了但没人用）",
+     m_engine_ignores_page_sections,
      "test_doc_renders_the_pages_own_sections_when_they_are_there"),
-    ("P5 内置兜底文案被掏空（页面只给部分分块时）",
-     m_doc_empties_the_built_in_copy,
-     "test_a_page_section_does_not_suppress_the_built_in_copy_of_other_kinds"),
+    ("P5 选了页却没给内容时不标提示版",
+     m_prompt_marker_silently_dropped,
+     "test_doc_marks_the_pages_it_was_asked_for_and_given_nothing_for"),
     ("P6 id 没写回 payload",
      m_drop_the_id_from_the_payload, "test_a_structured_block_survives_the_pipeline"),
 ]
 
 
 def main() -> int:
-    files = (PIPELINE, SHARED, DOC)
+    files = (PIPELINE, SHARED, CONTENT, PAGES)
     original = {p: p.read_text(encoding="utf-8") for p in files}
     backup = Path(tempfile.mkdtemp(prefix="fox-sections-backup-"))
     for p in files:
@@ -143,21 +136,22 @@ def main() -> int:
 
         for name, fn, gate in MUTATIONS:
             try:
-                p2, s2, d2 = fn(original[PIPELINE], original[SHARED], original[DOC])
+                p2, s2, c2, g2 = fn(original[PIPELINE], original[SHARED], original[CONTENT], original[PAGES])
             except MutationFailure as exc:
                 print(f"HARD FAIL  {name}\n          {exc}")
                 rows.append((name, "HARD FAIL"))
                 restore()
                 continue
 
-            if (p2, s2, d2) == tuple(original[p] for p in files):
+            if (p2, s2, c2, g2) == tuple(original[p] for p in files):
                 print(f"HARD FAIL  {name}\n          变异没有改变任何内容")
                 rows.append((name, "HARD FAIL"))
                 continue
 
             PIPELINE.write_text(p2, encoding="utf-8", newline="")
             SHARED.write_text(s2, encoding="utf-8", newline="")
-            DOC.write_text(d2, encoding="utf-8", newline="")
+            CONTENT.write_text(c2, encoding="utf-8", newline="")
+            PAGES.write_text(g2, encoding="utf-8", newline="")
             try:
                 proc = _run(["-k", gate])
             finally:

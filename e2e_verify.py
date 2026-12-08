@@ -111,13 +111,13 @@ async def main():
             check(f"截图 {intent}", not errors and (SHOTS / f"{intent}.png").exists())
             await page.close()
 
-        # deck 翻页交互验证
+        # deck 翻页交互验证（设计系统把翻页计数放在 data-fox-chrome，不做文本节点）
         page = await browser.new_page(viewport={"width": 1440, "height": 900})
         await page.goto((outputs["deck"] / "output.html").as_uri())
         await page.keyboard.press("ArrowRight")
         await page.wait_for_timeout(600)
-        cur = await page.text_content("#cur")
-        check("deck 翻页交互", cur and cur.strip() == "2", f"page={cur}")
+        cur = await page.get_attribute(".counter", "data-fox-chrome") or await page.text_content(".counter")
+        check("deck 翻页交互", bool(cur and cur.strip().startswith("02 /")), f"page={cur}")
         await page.screenshot(path=SHOTS / "deck-page2.png")
         await page.close()
 
@@ -131,7 +131,8 @@ async def main():
         page.on("pageerror", lambda e: page_errors.append(str(e)))
         try:
             await page.goto(base + "/")
-            await page.wait_for_timeout(1600)
+            await page.wait_for_function("typeof allowNodeEnter !== 'undefined' && allowNodeEnter === true", timeout=15000)
+            await page.wait_for_timeout(400)
             kinds = await page.evaluate("nodes.map(node => node.kind)")
             seeded = kinds.count("ws") == 1 and kinds.count("requirement") == 1
             nav_count = await page.locator(".workspace-nav-item").count()

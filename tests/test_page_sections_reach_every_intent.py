@@ -136,7 +136,9 @@ def test_structure_only_page_does_not_render_blank(intent):
         {"id": "page-section-2", "kind": "sections", "heading": "小节", "content": ""},
     ]
     body = body_of(render(intent, BRIEF, PRESET, {"blocks": structure_only}))
-    assert len(re.sub(r"<[^>]+>", "", body).strip()) > 20, f"{intent} rendered blank for a structure-only page"
+    visible = re.sub(r"<script[^>]*>.*?</script>", "", body, flags=re.S)
+    visible = re.sub(r"<[^>]+>", "", visible).strip()
+    assert len(visible) > 20, f"{intent} rendered blank for a structure-only page"
 
 
 @pytest.mark.parametrize("intent", INTENTS)

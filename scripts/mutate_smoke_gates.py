@@ -42,20 +42,22 @@ MUTATIONS = [
     # 1. Generator stops closing the document — the v0.6.0 shape, a shell that
     #    "runs" and produces nothing usable.
     ("M1 landing page missing </html>",
-     "htmlninefox/generators/_shared.py",
-     "</body>\n</html>", "</body>"),
+     "htmlninefox/gallery_kit.py",
+     r'{bar}\n<script>{script}</script>\n</body>\n</html>\n")',
+     r'{bar}\n<script>{script}</script>\n</body>\n")'),
     # 2. Token-driven CSS silently dropped from every artefact.
     ("M2 generator drops the token CSS block",
-     "htmlninefox/generators/_shared.py",
-     "<style>{base_css(preset, extra_css)}</style>",
-     "<style></style>"),
+     "htmlninefox/gallery_kit.py",
+     r'<style>{theme_css(th)}\n{SHELL_CSS}\n{shell}',
+     r'<style>{SHELL_CSS}\n{shell}'),
     # 3. A generator returns a stub instead of rendering.
     ("M3 landing generator returns a stub",
-     "htmlninefox/generators/landing.py",
-     "def render(brief: dict, style: dict, assets: dict) -> str:",
-     "def render(brief: dict, style: dict, assets: dict) -> str:\n"
-     "    return '<!doctype html><html lang=\"zh-CN\"><head>"
-     "<meta charset=\"utf-8\"></head><body></body></html>'"),
+     "htmlninefox/generators/__init__.py",
+     "    return _pages.render(_SPECS.get(intent, _LANDING), brief, preset, assets or {}, report)",
+     "    if intent == 'landing':\n"
+     "        return '<!doctype html><html lang=\"zh-CN\"><head>"
+     "<meta charset=\"utf-8\"></head><body></body></html>'\n"
+     "    return _pages.render(_SPECS.get(intent, _LANDING), brief, preset, assets or {}, report)"),
     # 4. The analyser reports a size it did not measure.
     ("M4 analyser reports a wrong source_size",
      "htmlninefox/exporting.py",
