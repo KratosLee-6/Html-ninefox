@@ -401,19 +401,19 @@ def page_sections_html(
 
 
 def brand_of(brief: dict) -> str:
-    """An explicitly empty brand means "no brand" — only a missing one is a demo.
+    """An explicitly empty brand means "no brand" — and so does a missing one.
 
     Word 导入没有品牌字段；以前显式传 "" 也会被兜底成 "Your Product"，于是一份
-    客户的方案页顶着占位符发出去。缺字段仍给占位（演示与测试依赖它），给了空
-    字符串就当真随空走。
+    客户的方案页顶着占位符发出去。缺字段也曾给占位（"演示与测试依赖它"）——那个
+    依赖本身就是问题：占位符不是内容。要一个能上版面的名字，用 _content.Pool.name
+    （品牌 → 主题 → 标题），别用这里。
     """
     payload = brief.get("brief", brief) if isinstance(brief, dict) else {}
     content = payload.get("content", {}) or {}
-    if "brand" in content or "brand" in payload:
-        return str(content.get("brand") or payload.get("brand") or "")
-    return "Your Product"
+    brand = str(content.get("brand") or payload.get("brand") or "")
+    return "" if brand == "Your Product" else brand
 
 
 def brand_line(brand: str, suffix: str) -> str:
-    """`brand · suffix`，没有品牌时就只印 suffix——不印"· 标题"这种断头。"""
-    return f"{brand} · {suffix}" if brand else suffix
+    """`brand · suffix`，缺哪头就只印另一头——不印「· 标题」也不印「品牌 ·」这种断头。"""
+    return f"{brand} · {suffix}" if brand and suffix else (brand or suffix)

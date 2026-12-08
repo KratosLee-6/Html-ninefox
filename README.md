@@ -12,7 +12,7 @@
 [![DSH Plugin](https://img.shields.io/badge/DSH_plugin-0.1.0--preview.1-49B894)](https://github.com/KratosLee-6/Html-ninefox/releases/tag/dsh-htmlninefox-v0.1.0-preview.1)
 [![Build Packages](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml)
 [![Test CI](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml)
-[![Tests](https://img.shields.io/badge/pytest-973%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v0.9.md)
+[![Tests](https://img.shields.io/badge/pytest-1126%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v1.0.md)
 [![Chromium E2E](https://img.shields.io/badge/Chromium%20E2E-22%2F22%20(v0.6.0)-173C8F)](docs/TEST-REPORT-v0.6.0.md)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-D9A441)](LICENSE)
@@ -36,14 +36,18 @@
 
 ![v0.7.0 解说版视频海报](assets/promo/poster-demo-v070.png)
 
-## 🧪 v0.9.7 → v0.9.10 · 主线开发批次（攒批发版，尚未随应用包发布）
+## 🧪 v0.9.7 → v0.9.11 · 主线开发批次（攒批发版，尚未随应用包发布）
 
-> 以下四批已在 `main` 上落地并通过全量回归，但**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
+> 以下五批已在 `main` 上落地并通过全量回归，但**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
 > 切分与决策记录见 [PLAN-v1.0.md](docs/PLAN-v1.0.md)。
 
-**多页站点 → 模板生态 → 19 张模板全部重做 → 让机器替我看版面。**
+**多页站点 → 模板生态 → 19 张模板全部重做 → 让机器替我看版面 → 所选即所得，产物里的话只来自你。**
 
 <table>
+<tr>
+<td width="50%"><img src="assets/screenshots/v0.9.11/before-after.png" alt="同一句需求的前后对比：上排旧版自带 Your Product 与九尾狐广告页，下排新版只说用户的话"><br><b>0.9.11 · 产物里的话只来自用户</b><br>六个渲染器不再内置虚构 SaaS 文案（以前一句「智能水杯官网」会带出 <code>Your Product</code>、假定价与九尾狐广告页，见上排）。现在所有文案只来自你的需求、导入分块与 brief 字段（<code>generators/_content.py</code>）：自动模式有内容才出页，长标题按版心断行降字号，导入素材只在完整上版时才算取用、绝不悄悄截断。</td>
+<td width="50%"><img src="assets/screenshots/v0.9.11/picked-pages.png" alt="选中画廊模板 guizang-editorial-ink 后：山脊封面、深色待补充页、分栏假窗卖点页全部进入产物"><br><b>0.9.11 · 所选即所得（画廊不再只是橱窗）</b><br>六类产物共用页面引擎（<code>_pages.py</code>）+ <code>gallery_kit.py</code>：选中画廊模板或单页，版式、配色预设、深色页与背景装饰一起进产物（API 只传 <code>gallery_id</code> 同样带预设，显式换配色可混搭）；选了几页出几页，没给内容的页出「【待补充】」提示版，点一下即可直接改（同批修掉长页窄视口缩放与首屏初始化竞态）。</td>
+</tr>
 <tr>
 <td width="50%"><img src="assets/screenshots/v0.9.10/gallery-pages.png" alt="画廊模板六页：发布会陈述页 / 工作台产品页 / 调研面板 / 接入文档 / 设计作品集 / 活动海报"><br><b>0.9.10 · 画廊设计系统</b><br>19 张模板不再一张张手写：<code>gallery_kit.py</code>（23 种版式 + 组件 + 图形）+ 19 份规格，一条命令生成。每张模板是一个独立场景（调研年报 / 阅读器发布会 / 面包店十年 / 设计事务所作品集……），70 页合计 8,827 个汉字的原创文案。</td>
 <td width="50%"><img src="assets/screenshots/v0.9.10/gallery-preview.png" alt="工作台里的放大预览：模板页面 + 页面清单"><br><b>0.9.10 · 逐页视觉门禁</b><br>70 页逐页在浏览器里实测 7 项：溢出 / 裁字 / 互相遮挡 / 标题行出盒 / 假窗缩放 / 缩在角落 / 脚本报错——0 问题；把版面故意弄坏复验，7 项全部会报。深色页的主色自动提亮到 ≥ 4.5:1。左图是工作台里的放大预览：看中哪页，可以单独抽进工作区。</td>
@@ -54,9 +58,9 @@
 </tr>
 </table>
 
-- **如实写在这里的缺口**：画廊现在还是「橱窗」——选中模板后，带进产物的只有「用哪几页」
-  这份清单，版式和配色还没跟过去；一句话需求、不开 AI 时，产物仍是通用骨架。
-  「看中哪页用哪页」是下一批要解决的问题。
+- **如实写在这里的缺口**：不开 AI、只给一句话需求时，产出页数等于你给的内容页数（不再编造填充，
+  补齐内容或配合 AI / 导入 Word·PPT·PDF 即可展开）；Word / PDF 里的复杂表格仍先压成文本行再还原；
+  **方案库（Playbook）** 与读屏器审计留待下一批。
 
 ## 🆕 v0.9.1 → v0.9.6 · 主线能力（随 v0.9.6 正式发布）
 

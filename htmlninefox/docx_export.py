@@ -219,8 +219,47 @@ class _SemanticMapper(HTMLParser):
         self._close()
 
 
+def _kit_blocks(html_text: str) -> dict[str, Any]:
+    """设计系统产物（gallery_kit）不走上面的标签映射：它的卡片、数字是 div / b / span，
+    照 h1 / p / li 读会把正文几乎全记成「未映射」。按每页提纲读：页标题是一级标题，
+    卡片标题是二级标题，其余文字是段落，表格还是表格。"""
+    from . import pptx_export
+
+    title_match = TITLE_PATTERN.search(html_text)
+    blocks: list[dict[str, Any]] = []
+    for page in pptx_export.kit_outline(html_text):
+        first = True
+        for entry in page["entries"]:
+            if entry[0] == "table":
+                headers, rows = entry[1], entry[2]
+                grid = ([headers] if headers else []) + rows
+                if grid:
+                    blocks.append({"kind": "table", "rows": grid})
+                continue
+            _, text, node = entry
+            tag = getattr(node, "tag", "")
+            if first:
+                blocks.append({"kind": "heading", "text": text, "level": 1})
+                first = False
+            elif tag in ("h1", "h2", "h3"):
+                blocks.append({"kind": "heading", "text": text, "level": 2})
+            else:
+                blocks.append({"kind": "paragraph", "text": text})
+    return {
+        "title": _clean(title_match.group(1))[:200] if title_match else "",
+        "blocks": blocks,
+        "flattened": {},
+        "chrome": {},
+        "external_images": [],
+        "bad_images": 0,
+        "unmapped_chars": 0,
+    }
+
+
 def parse_document_blocks(html_text: str) -> dict[str, Any]:
     """Semantic blocks + an honest account of everything the mapping drops."""
+    if 'name="htmlninefox-kit"' in html_text:
+        return _kit_blocks(html_text)
     mapper = _SemanticMapper()
     mapper.feed(html_text)
     mapper.close()

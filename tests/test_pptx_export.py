@@ -2,20 +2,28 @@
 
 from __future__ import annotations
 
-import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
 
-from htmlninefox import pipeline
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from htmlninefox import pipeline  # noqa: E402
 
 pytest.importorskip("pptx", reason="python-pptx optional extra")
+
+# 选满七页的发布会。需求只有一句话：要点页有内容，其余是「【待补充】」提示版——页数和
+# 可编辑文本节点都在，PPT 桥、点选即改照常工作。（旧渲染器是靠内置的七页虚构文案凑页数。）
+DECK_PROMPT = "做一个「AI 产品」发布会 PPT，一句话生成整套幻灯片，十分钟出片，零基础可用"
+DECK_PAGES = ["cover", "problem", "solution", "demo", "metrics", "roadmap", "ending"]
 
 
 def _make_deck(tmp_path: Path) -> Path:
     return pipeline.run_expert(
-        "做一个 AI 产品发布会 PPT，像素花园风格", intent_override="deck",
-        output=str(tmp_path), quiet_llm=True)["work"]
+        DECK_PROMPT, intent_override="deck", output=str(tmp_path), quiet_llm=True,
+        composition={"blocks": DECK_PAGES, "selection_mode": "custom"})["work"]
 
 
 def test_deck_artifact_exports_to_editable_pptx(tmp_path: Path) -> None:
@@ -41,12 +49,36 @@ def test_deck_artifact_exports_to_editable_pptx(tmp_path: Path) -> None:
 
 
 def test_non_deck_artifact_is_rejected_with_clear_error(tmp_path: Path) -> None:
+    """没有分页结构的产物（手写的单页 HTML）不能导成 PPT，要说清楚该用哪条导出。"""
+    from htmlninefox import pptx_export
+
+    work = tmp_path / "plain"
+    work.mkdir()
+    (work / "output.html").write_text(
+        "<!doctype html><html><body><main><h1>一页普通网页</h1><p>没有分页。</p></main></body></html>",
+        encoding="utf-8")
+    with pytest.raises(RuntimeError, match="slide"):
+        pptx_export.export_deck_pptx(work)
+
+
+def test_any_artifact_built_on_the_design_system_exports_page_by_page(tmp_path: Path) -> None:
+    """v0.9.10 起六类产物都是设计系统的定尺页面（section.slide）：官网、看板、文档也能一页一张
+    导成 PPT，不再只认发布会。"""
     from htmlninefox import pptx_export
 
     work = pipeline.run_expert(
-        "做一个极简落地页", output=str(tmp_path), quiet_llm=True)["work"]
-    with pytest.raises(RuntimeError, match="slide"):
-        pptx_export.export_deck_pptx(work)
+        "做一个「暖行」保温杯官网，316 不锈钢内胆，12 小时保温，售价 199 元，30 天待机",
+        intent_override="landing", output=str(tmp_path), quiet_llm=True)["work"]
+    html = (work / "output.html").read_text(encoding="utf-8")
+    pages = html.count('class="page slide')
+    assert pages >= 3, f"官网应有多段页面，实测 {pages}"
+    report = pptx_export.export_deck_pptx(work)
+    assert report["slides"] == pages
+    from pptx import Presentation
+    slides = list(Presentation(str(report["file"])).slides)
+    exported = "\n".join(shape.text_frame.text for slide in slides for shape in slide.shapes if shape.has_text_frame)
+    for text in ("12小时", "199元", "316 不锈钢内胆"):
+        assert text in exported, f"官网里的「{text}」没有导进 PPT"
 
 
 def test_parse_deck_slides_reports_flattened_visuals() -> None:
@@ -98,8 +130,7 @@ def test_slides_edit_api_creates_revision_and_conflict_protects(tmp_path: Path) 
     from htmlninefox.server import app as server_app
     from tests.conftest import WorkbenchServer
 
-    work = pipeline.run_expert("做一个发布会 PPT", intent_override="deck",
-                               output=str(tmp_path), quiet_llm=True)["work"]
+    work = _make_deck(tmp_path)
     with WorkbenchServer(tmp_path) as server:
         base = server.base_url
 
@@ -151,8 +182,7 @@ def test_slides_editor_dialog_edits_and_saves(tmp_path: Path) -> None:
     from htmlninefox.server import app as server_app
     from tests.conftest import WorkbenchServer
 
-    work = pipeline.run_expert("做一个发布会 PPT", intent_override="deck",
-                               output=str(tmp_path), quiet_llm=True)["work"]
+    work = _make_deck(tmp_path)
     with WorkbenchServer(tmp_path) as server:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()

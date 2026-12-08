@@ -2,19 +2,19 @@
 
 What is duplicated
 ------------------
-    rules.py:135        _INTENT_BLOCKS      the authority; read by asset_expert
-    pipeline.py:50      _PREVIEW_BLOCKS     byte-identical copy, no import
-    user_gallery.py:28  BLOCKS_BY_INTENT    only 4 of the 6 intents
+    rules.py             _INTENT_BLOCKS       the authority; read by asset_expert
+    generators/_pages.py each Spec's aliases  the page engine that consumes the ids
+    user_gallery.py      BLOCKS_BY_INTENT     only 4 of the 6 intents
 
 There is no import relationship between them and no test comparing them.
 tests/test_rules.py:58 asserts rules._INTENT_BLOCKS against itself.
 
 Why it matters
 --------------
-Every renderer decides what to emit with `if "nav" in blocks:`. An id nobody
-recognises is not an error — that section just silently does not appear, with no
-warning. Worse, the fallback `blocks_of(assets) or [hardcoded full set]`
-(landing.py:118) hides the mistake rather than surfacing it.
+The page engine decides what to emit from the ids it is handed. An id nobody
+recognises is not an error — that page just silently does not appear (the engine
+now reports it in `page_report.unknown`, but a vocabulary the engine has never
+heard of is still a page the user asked for and did not get).
 
 The third copy is the sharper edge. `user_gallery._block_id` does a bare
 `BLOCKS_BY_INTENT[intent]` (user_gallery.py:102). It is safe today only because
@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from htmlninefox import pipeline, rules, user_gallery  # noqa: E402
+from htmlninefox import rules, user_gallery  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -42,16 +42,16 @@ except Exception:
 AUTHORITY = rules._INTENT_BLOCKS
 
 
-def test_the_preview_copy_is_identical_to_the_authority() -> None:
-    """pipeline._PREVIEW_BLOCKS feeds template preview; drifting from the
-    authority means the preview shows a different page than generation makes."""
-    assert pipeline._PREVIEW_BLOCKS == AUTHORITY, (
-        "两份 blocks 词表已经不一致：\n"
-        f"  rules._INTENT_BLOCKS      = {AUTHORITY}\n"
-        f"  pipeline._PREVIEW_BLOCKS  = {pipeline._PREVIEW_BLOCKS}\n"
-        f"  多出来的 intent: {sorted(set(pipeline._PREVIEW_BLOCKS) - set(AUTHORITY))}\n"
-        f"  缺失的 intent: {sorted(set(AUTHORITY) - set(pipeline._PREVIEW_BLOCKS))}\n"
-        " 渲染器按 id 做成员判断，多余的 id 会让该 section 静默消失。")
+def test_every_id_in_the_vocabulary_is_one_the_page_engine_knows() -> None:
+    """asset_expert 和私人画廊按 rules._INTENT_BLOCKS 报区块 id，接它们的是页面引擎——
+    generators/_pages.py 里每类产物的 aliases。词表里有一个 id 引擎不认识，那一页就会
+    静默消失。以前模板预览用的是 pipeline 里另一份逐字拷贝，几份词表谁也不认识谁；
+    现在预览和生成走同一个引擎，要对的就是「词表 ⊆ 引擎认得的 id」。"""
+    from htmlninefox.generators import _SPECS
+
+    for intent, blocks in AUTHORITY.items():
+        unknown = [block for block in blocks if block not in _SPECS[intent].aliases]
+        assert not unknown, f"{intent} 的词表里有页面引擎不认识的 id：{unknown}（那一页会静默消失）"
 
 
 def test_the_gallery_copy_agrees_wherever_it_claims_to_cover() -> None:

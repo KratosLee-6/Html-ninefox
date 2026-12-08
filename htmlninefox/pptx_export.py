@@ -11,6 +11,7 @@ from __future__ import annotations
 import html as html_mod
 import re
 from datetime import datetime
+from html.parser import HTMLParser as _HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +48,8 @@ def _luminance(hex_color: str) -> float:
 
 def parse_deck_slides(html_text: str) -> list[dict[str, Any]]:
     """Extract controlled-mapping slide data from a generated deck artifact."""
+    if 'name="htmlninefox-kit"' in html_text:
+        return _kit_slides(html_text)
     slides: list[dict[str, Any]] = []
     matches = SLIDE_PATTERN.findall(html_text)
     default_bg = "#173C8F"
@@ -108,22 +111,45 @@ def export_deck_pptx(project: str | Path, out_dir: str | Path | None = None) -> 
         bg_hex = slide_data["background"].lstrip("#")
         slide.background.fill.solid()
         slide.background.fill.fore_color.rgb = RGBColor.from_string(bg_hex)
-        text_color = "F4F0E7" if slide_data["dark_background"] else "17283D"
-        accent = "49B894" if not slide_data["dark_background"] else "49B894"
+        # 设计系统产物带自己的主题色；老产物沿用原来的两套
+        text_color = slide_data.get("text_color") or ("F4F0E7" if slide_data["dark_background"] else "17283D")
 
-        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.6), Inches(12), Inches(1.3))
+        # 标题越长字号越小：一整句话的陈述页（设计系统里的 statement）用 40pt 会冲出文本框
+        title = slide_data["title"]
+        longest = max((len(line) for line in title.split("\n")), default=0)
+        title_pt = 44 if longest <= 16 else 36 if longest <= 30 else 28
+
+        title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.6), Inches(12), Inches(1.6))
         frame = title_box.text_frame
         frame.word_wrap = True
         run = frame.paragraphs[0].add_run()
-        run.text = slide_data["title"]
-        run.font.size = Pt(40)
+        run.text = title
+        run.font.size = Pt(title_pt)
         run.font.bold = True
-        run.font.color.rgb = RGBColor.from_string(text_color)
+        run.font.color.rgb = RGBColor.from_string(text_color.lstrip("#"))
 
         body_lines: list[str] = []
         if slide_data["subtitle"]:
             body_lines.append(slide_data["subtitle"])
         body_lines.extend(slide_data["bullets"])
+        tables = slide_data.get("tables") or []
+        table_bottom = Inches(1.9)
+        for headers, rows in tables[:1]:
+            grid = ([headers] if headers else []) + rows
+            if not grid:
+                continue
+            columns = max(len(row) for row in grid)
+            shape = slide.shapes.add_table(len(grid), columns, Inches(0.7), Inches(1.9), Inches(12),
+                                           Inches(min(4.6, 0.45 * len(grid))))
+            for r_index, row in enumerate(grid):
+                for c_index in range(columns):
+                    cell = shape.table.cell(r_index, c_index)
+                    cell.text = row[c_index] if c_index < len(row) else ""
+                    for paragraph in cell.text_frame.paragraphs:
+                        for run in paragraph.runs:
+                            run.font.size = Pt(14)
+                            run.font.bold = bool(headers) and r_index == 0
+            body_lines = []       # 表格页的正文就是表格本身，不再另起一段
         if body_lines:
             body_box = slide.shapes.add_textbox(Inches(0.9), Inches(2.2), Inches(11.5), Inches(4.6))
             body_frame = body_box.text_frame
@@ -132,8 +158,8 @@ def export_deck_pptx(project: str | Path, out_dir: str | Path | None = None) -> 
                 paragraph = body_frame.paragraphs[0] if line_index == 0 else body_frame.add_paragraph()
                 run = paragraph.add_run()
                 run.text = "• " + line if line_index else line
-                run.font.size = Pt(20)
-                run.font.color.rgb = RGBColor.from_string(text_color)
+                run.font.size = Pt(20 if len(body_lines) <= 12 else 16)
+                run.font.color.rgb = RGBColor.from_string(text_color.lstrip("#"))
 
         footer = slide.shapes.add_textbox(Inches(11.6), Inches(7.0), Inches(1.6), Inches(0.4))
         run = footer.text_frame.paragraphs[0].add_run()
@@ -153,9 +179,252 @@ def export_deck_pptx(project: str | Path, out_dir: str | Path | None = None) -> 
     return report
 
 
-# ---------------------------------------------------------------- slide text editing (S13U-a)
+# ---------------------------------------------------------------- 设计系统产物的幻灯片清单
+# 上面的「受控映射」只读 h1/h2 与 p/li。设计系统（gallery_kit）的数字卡、要点卡、
+# 时间轴用的是 div / b / span / small——照那套读法，「几个数字」那一页导出后只剩标题，
+# 12 小时、199 元全丢。这里按标记结构把每页的文字读全：一张卡并成一行，装饰不进清单。
 
-from html.parser import HTMLParser as _HTMLParser
+_VOID_TAGS = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+_INLINE_TAGS = frozenset("a b strong i em small span u s sub sup code mark abbr time bdi bdo".split())
+_SKIP_TAGS = frozenset({"script", "style", "svg", "noscript", "template", "head", "title"})
+# 紧贴前一个片段、不加分隔的行内标签：数字和单位（12<small>小时</small>）是一句话
+_STICKY_TAGS = frozenset({"small", "sub", "sup"})
+
+
+class _Node:
+    __slots__ = ("tag", "attrs", "classes", "children")
+
+    def __init__(self, tag: str, attrs: dict) -> None:
+        self.tag, self.attrs, self.children = tag, attrs, []
+        self.classes = frozenset((attrs.get("class") or "").split())
+
+
+class _TreeBuilder(_HTMLParser):
+    """够用的 DOM：设计系统的标记是良构的（每个标签都显式闭合），不需要纠错。"""
+
+    def __init__(self, html_text: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = _Node("#root", {})
+        self._stack = [self.root]
+        self.feed(html_text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        node = _Node(tag, dict(attrs))
+        self._stack[-1].children.append(node)
+        if tag not in _VOID_TAGS:
+            self._stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self._stack[-1].children.append(_Node(tag, dict(attrs)))
+
+    def handle_endtag(self, tag):
+        for depth in range(len(self._stack) - 1, 0, -1):
+            if self._stack[depth].tag == tag:
+                del self._stack[depth:]
+                break
+
+    def handle_data(self, data):
+        self._stack[-1].children.append(data)
+
+
+def _soft(node: Any) -> list[tuple[str, str]] | None:
+    """元素里只有行内内容 → (文字, 来源标签) 片段；有块级子元素 → None。"""
+    from . import gallery_kit
+    out: list[tuple[str, str]] = []
+    for child in node.children:
+        if isinstance(child, str):
+            out.append((child, ""))
+        elif child.tag in _SKIP_TAGS or child.classes & gallery_kit.PPTX_DECO:
+            continue
+        elif child.tag == "br":
+            out.append(("\n", "br"))
+        elif child.tag in _INLINE_TAGS and not child.classes & gallery_kit.PPTX_ITEM:
+            sub = _soft(child)
+            if sub is None:
+                return None
+            out.extend((text, tag or child.tag) for text, tag in sub)
+            if "ln" in child.classes:       # 手工断行的标题：每行一个 span.ln
+                out.append(("\n", "br"))
+        else:
+            return None
+    return out
+
+
+def _text_of(chunks: list[tuple[str, str]]) -> str:
+    """行内片段 → 一段文字。接缝处有空白就留一个空格；单位和上下标贴着前面的片段；
+    其余相邻的两个元素之间是「标签 · 说明」这种并排关系，用间隔点分开。"""
+    lines = [""]
+    prev_tag, prev_open = "", False
+    for raw, tag in chunks:
+        for n, piece_raw in enumerate(raw.split("\n")):
+            if n:
+                lines.append("")
+                prev_tag, prev_open = "br", False
+            piece = " ".join(piece_raw.split())
+            if not piece:
+                continue
+            lead_open = bool(piece_raw[:1].isspace())
+            if lines[-1]:
+                if tag in _STICKY_TAGS or prev_tag in _STICKY_TAGS:
+                    pass
+                elif prev_open or lead_open:
+                    lines[-1] += " "
+                else:
+                    lines[-1] += " · "
+            lines[-1] += piece
+            prev_tag, prev_open = tag, bool(piece_raw[-1:].isspace())
+    return "\n".join(lines)
+
+
+def _lines_of(node: Any, out: list[tuple[str, Any]]) -> None:
+    """按阅读顺序产出条目：("text", 文字, 来源元素) 或 ("table", 表头, 数据行, 来源元素)。"""
+    from . import gallery_kit
+    loose: list[tuple[str, str]] = []
+
+    def flush() -> None:
+        text = _text_of(loose) if loose else ""
+        loose.clear()
+        for line in text.split("\n"):
+            if line:
+                out.append(("text", line, node))
+
+    for child in node.children:
+        if isinstance(child, str):
+            if child.strip():
+                loose.append((child, ""))
+            continue
+        if child.tag in _SKIP_TAGS or child.classes & gallery_kit.PPTX_DECO:
+            continue
+        soft = _soft(child)
+        if soft is not None:
+            if child.tag in _INLINE_TAGS and not child.classes & gallery_kit.PPTX_ITEM:
+                loose.extend(soft)
+                continue
+            flush()
+            for line in _text_of(soft).split("\n"):
+                if line:
+                    out.append(("text", line, child))
+            continue
+        flush()
+        if child.tag == "table":
+            headers, rows = _table_of(child)
+            if headers or rows:
+                out.append(("table", headers, rows, child))
+            continue
+        is_item = bool(child.classes & gallery_kit.PPTX_ITEM and "plan" not in child.classes)
+        if is_item:
+            inner: list[tuple[str, Any]] = []
+            _lines_of(child, inner)
+            if inner:
+                out.append(("text", " · ".join(entry[1] for entry in inner), child))
+        else:
+            _lines_of(child, out)
+    flush()
+
+
+def _table_of(node: Any) -> tuple[list[str], list[list[str]]]:
+    """设计系统的表格：<th> 是表头，其余 <tr> 是数据行。"""
+    headers: list[str] = []
+    rows: list[list[str]] = []
+    for tr in _descendants(node, "tr"):
+        cells = [(cell.tag, _text_of(_soft(cell) or [])) for cell in tr.children
+                 if isinstance(cell, _Node) and cell.tag in ("td", "th")]
+        if any(tag == "th" for tag, _ in cells):
+            headers = [text for _, text in cells]
+        elif cells:
+            rows.append([text for _, text in cells])
+    return headers, rows
+
+
+def _descendants(node: Any, tag: str) -> list[Any]:
+    if isinstance(node, str):
+        return []
+    out = [child for child in node.children if isinstance(child, _Node) and child.tag == tag]
+    for child in node.children:
+        out.extend(_descendants(child, tag))
+    return out
+
+
+def kit_outline(html_text: str) -> list[dict[str, Any]]:
+    """设计系统产物的每页提纲：[{index, deep, entries}]。
+
+    entry 是 ("text", 文字, 来源元素) 或 ("table", 表头, 数据行, 来源元素)。PPT 桥接与
+    Word 桥接共用这一份读法——两边对同一页读出同样的文字。
+    """
+    root = _TreeBuilder(html_text).root
+    outline: list[dict[str, Any]] = []
+
+    def sections(node: Any):
+        if isinstance(node, str):
+            return
+        if node.tag == "section" and "slide" in node.classes:
+            yield node
+        for child in node.children:
+            yield from sections(child)
+
+    for index, section in enumerate(sections(root)):
+        entries: list[tuple[Any, ...]] = []
+        _lines_of(section, entries)
+        outline.append({"index": index, "deep": "deep" in section.classes, "entries": entries,
+                        "section": section})
+    return outline
+
+
+def _count_tags(node: Any, tags: tuple[str, ...]) -> int:
+    if isinstance(node, str):
+        return 0
+    return (1 if node.tag in tags else 0) + sum(_count_tags(child, tags) for child in node.children)
+
+
+def _hex6(value: str) -> str | None:
+    match = re.fullmatch(r"#([0-9a-fA-F]{6})", (value or "").strip())
+    return "#" + match.group(1).upper() if match else None
+
+
+def _kit_slides(html_text: str) -> list[dict[str, Any]]:
+    var = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;}]+)", html_text))
+    base_bg = _hex6(var.get("--fox-bg", "")) or "#FFFFFF"
+    base_fg = _hex6(var.get("--fox-text", "")) or "#111111"
+    slides: list[dict[str, Any]] = []
+
+    for page in kit_outline(html_text):
+        entries = [entry for entry in page["entries"] if entry[0] == "text" or entry[1] or entry[2]]
+        texts = [entry[1] if entry[0] == "text" else "" for entry in entries]
+        title_at = next((i for i, entry in enumerate(entries)
+                         if entry[0] == "text" and getattr(entry[2], "tag", "") == "h1"), None)
+        lead_at = next((i for i, entry in enumerate(entries) if entry[0] == "text" and title_at is not None
+                        and i > title_at and "lead" in getattr(entry[2], "classes", ())), None)
+        if title_at is None:
+            first = next((i for i, entry in enumerate(entries) if entry[0] == "text"), None)
+            title, title_at = (texts[first] if first is not None else f"第 {page['index'] + 1} 页"), first
+        else:
+            title = texts[title_at]
+        subtitle = texts[lead_at] if lead_at is not None else ""
+        bullets = [entry[1] for i, entry in enumerate(entries)
+                   if entry[0] == "text" and i not in (title_at, lead_at)]
+        tables = [(entry[1], entry[2]) for entry in entries if entry[0] == "table"]
+        section = page["section"]
+        deep = page["deep"]
+        background = (_hex6(var.get("--x-deep", "")) if deep else None) or base_bg
+        text_color = (_hex6(var.get("--x-deep-fg", "")) if deep else None) or base_fg
+        flattened = [f"{tag}×{_count_tags(section, (tag,))}" for tag in FLATTEN_TAGS
+                     if _count_tags(section, (tag,))]
+        slides.append({
+            "index": page["index"],
+            "title": title[:120],
+            "subtitle": subtitle[:120],
+            "bullets": bullets[:40],
+            "tables": tables[:2],
+            "background": background,
+            "text_color": text_color,
+            "dark_background": _luminance(background) < 0.45,
+            "flattened": flattened,
+        })
+    return slides
+
+
+# ---------------------------------------------------------------- slide text editing (S13U-a)
 
 
 class _TextNodeMapper(_HTMLParser):

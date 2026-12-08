@@ -13,11 +13,30 @@ from .user_gallery import UserGalleryError, UserGalleryStore
 
 GALLERY_ROOT = Path(__file__).resolve().parent / "templates" / "gallery"
 MANIFEST_PATH = GALLERY_ROOT / "manifest.json"
+# 版式配方：每张模板每一页的版式、深色与否、骨架参数、背景装饰——没有一个字。
+# 由 scripts/build_gallery.py 随画廊一起导出；生成发布会时按它重排用户的内容。
+RECIPES_PATH = GALLERY_ROOT / "recipes.json"
 
 
 @lru_cache(maxsize=1)
 def _manifest() -> dict[str, Any]:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _recipes() -> dict[str, Any]:
+    if not RECIPES_PATH.is_file():
+        return {}
+    return json.loads(RECIPES_PATH.read_text(encoding="utf-8"))
+
+
+def gallery_recipe(gallery_id: str) -> dict[str, Any]:
+    """一张内置模板的版式配方：{preset, overrides, x, pages: {页面 id: {layout, label, deep, shape, bg}}}。
+
+    只认内置画廊——私人模板没有配方，它的主色和字体走的是另一条路（style_overrides）。
+    """
+    item = (_recipes().get("items") or {}).get(gallery_id)
+    return dict(item) if isinstance(item, dict) else {}
 
 
 def list_gallery(user_root: str | Path | None = None) -> list[dict[str, Any]]:

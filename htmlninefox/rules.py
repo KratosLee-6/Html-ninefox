@@ -61,6 +61,8 @@ _INTENT_KEYWORDS: Dict[str, List[str]] = {
         "大字报", "招生", "活动宣传", "展板", "邀请函", "announcement",
     ],
     "archdoc": [
+        # 复合词单独列出：「架构文档」里「架构」「文档」各算一次命中，打平后会被判成文档
+        "架构文档", "技术文档", "技术方案", "架构设计",
         "架构图", "架构", "arch", "architecture",
         "设计文档", "rfc", "技术评审", "系统设计", "流程图",
         "readme", "spec",
@@ -127,8 +129,12 @@ _TONE_HINTS: List[Tuple[str, str]] = [
 ]
 
 _BRAND_RE = re.compile(
-    r"[「「\"]([\w\u4e00-\u9fff·\- ]{1,20})[」」\"]"          # 「品牌」
-    r"|(?:叫做?|名为?|品牌[是为]?)\s*([\w\u4e00-\u9fff·\-]{1,20})"
+    r"[「『\"“]([\w\u4e00-\u9fff·\- ]{1,20})[」』\"”]"             # 「品牌」
+    r"|(?:叫做?|名为?)\s*([\w\u4e00-\u9fff·\-]{1,20})"
+    # 「品牌是 / 品牌为 / 品牌：」后面才是名字；「品牌官网」「品牌视觉」是普通词组，不是在报品牌
+    r"|品牌(?:[是为：:])\s*([\w\u4e00-\u9fff·\-]{1,20})"
+    # 「为 Acme 品牌制作…」：品牌名写在「品牌」前面
+    r"|(?:为|给|替)\s*([\w\u4e00-\u9fff·\-]{1,20})\s*品牌"
 )
 
 # 每类内容的 must_have 区块（asset_expert 离线规划用）
@@ -141,6 +147,24 @@ _INTENT_BLOCKS: Dict[str, List[str]] = {
     "doc": ["title", "summary", "sections", "key_points", "table", "conclusion"],
 }
 
+# 旧版工作台（fox-core.js 的 BLOCK_TEXT）给每个基础区块垫过的示例文案——一款虚构产品的
+# 定价、指标、口号。生成时被拼在需求后面，就成了「用户说的」，印在他的成品上。老浏览器的
+# 标签页、没迁移的画布还会发过来：按整行剔掉。
+SAMPLE_COPY_LINES = (
+    "主标题：把想法变成可交付的成果", "副标题：为高效团队打造的下一代创作工具",
+    "特性：Brief 标准 · 审美模板 · 反馈迭代 · 联盟路由", "价格：免费版 ¥0 / 专业版 ¥99每月 / 企业版 联系我们",
+    "FAQ：数据安全？可随时取消？有 API 吗？", "指标：总用户 24813 · 月活跃 8392 · 转化 4.6% · 今日收入 ¥18204",
+    "图表：周一到周日的访问趋势", "表格：最近订单与状态", "封面标题：重新定义团队的创作方式",
+    "口号：经验应该被沉淀，而不是被重复", "路线图：Q3 开源 · Q4 联盟 · Q1 模板市场",
+    "分层：入口层 / 编排层 / 联盟层 / 沉淀层 / 模型层", "行动：立即免费开始 →",
+)
+
+
+def strip_sample_copy(prompt: str) -> str:
+    """去掉混在需求里的旧版示例文案。只认整行完全相同的一句：用户自己写的「价格：99 元」不受影响。"""
+    kept = [line for line in str(prompt or "").split("\n") if line.strip() not in SAMPLE_COPY_LINES]
+    return "\n".join(kept).strip()
+
 
 def classify_intent(text: str) -> Tuple[str, float, List[str]]:
     """意图分类：返回 (intent, confidence, evidence)。
@@ -148,12 +172,16 @@ def classify_intent(text: str) -> Tuple[str, float, List[str]]:
     confidence = 命中关键词权重归一（命中越多越确信）；
     无命中时按字面兜底为 landing（最高频场景）并给低置信度。
     """
-    t = (text or "").lower()
-    best, best_hits, best_evidence = "landing", 0, []
+    t = strip_sample_copy(text).lower()
+    best, best_hits, best_last, best_evidence = "landing", 0, -1, []
     for intent, kws in _INTENT_KEYWORDS.items():
         hits = [k for k in kws if k in t]
-        if len(hits) > best_hits:
-            best, best_hits, best_evidence = intent, len(hits), hits
+        last = max((t.rfind(k) for k in hits), default=-1)
+        # 命中数打平时取关键词最靠后的一类：中文里落在句尾的才是中心词。
+        # 「产品官网发布会」是发布会，「发布会官网」是官网——以前打平永远算官网，
+        # 一句「做个××发布会」出去的是一张长网页。
+        if len(hits) > best_hits or (len(hits) == best_hits and last > best_last):
+            best, best_hits, best_last, best_evidence = intent, len(hits), last, hits
     if best_hits == 0:
         return "landing", 0.35, []
     confidence = min(0.95, 0.55 + 0.13 * (best_hits - 1))
@@ -171,8 +199,14 @@ def detect_tone(text: str) -> Tuple[str, List[str]]:
 
 
 _LEAD_VERB_RE = re.compile(
-    r"^(请|帮我|帮忙|给我)?(做一个?|做份|做页|写一?份?|设计一?张?|生成一?个?|创建一?个?|制作一?张?|画一?张?)"
+    r"^(请|帮我|帮忙|给我)?"
+    # 动词后面跟着量词或「给」才是指令（「做一场发布会」「写给设计师的规范」）；「做自己的品牌官网」
+    # 里的「做」没有量词，是标题的一部分，要留。设计 / 生成 / 策划 同理：「设计师」「生成式」是名词
+    r"(?:(?:创建|制作)(?:一?[两三]?[个份张套场款页篇版])?"
+    r"|(?:做|写|画|办|出|来|设计|生成|策划)(?:一?[两三]?[个份张套场款页篇版]|给))"
 )
+# 「为「暖行」设计一张海报」：为 / 给 / 替 后面才是主题
+_FOR_RE = re.compile(r"^(?:为|给|替)(.+?)(?:做|设计|制作|生成|画|写|创建)(?:一?[两三]?[个份张套场款页篇版])")
 _TOPIC_MARK_RE = re.compile(r"^(主题是?|主推|关于|介绍|围绕|叫做?|名为?)")
 
 
@@ -187,6 +221,9 @@ def clean_headline(prompt: str) -> str:
             return c[len(m.group(0)):].strip()
     # 否则取第一个从句，去掉开头动作词
     head = clauses[0] if clauses else text
+    named = _FOR_RE.match(head)
+    if named and named.group(1).strip():
+        return named.group(1).strip()
     head = _LEAD_VERB_RE.sub("", head).strip()
     return head or text[:40]
 
@@ -196,7 +233,13 @@ def detect_brand(text: str) -> str:
     m = _BRAND_RE.search(text or "")
     if not m:
         return ""
-    return (m.group(1) or m.group(2) or "").strip()
+    # 引号里塞着一整个长标题的，那是主题不是品牌
+    if m.group(1) and len(m.group(1).strip()) > 12:
+        return ""
+    brand = (m.group(1) or m.group(2) or m.group(3) or m.group(4) or "").strip()
+    if m.group(4) and brand in {"新", "旧", "某", "这", "该", "本", "各", "自己", "我们", "客户"}:
+        return ""
+    return brand
 
 
 def detect_audience(text: str) -> Tuple[str, List[str]]:
@@ -218,7 +261,7 @@ def extract_brief(prompt: str) -> Dict[str, Any]:
     与 LLM 版输出同构（brief/goal/context/content/style/constraints 五字段
     + confidence + missing_fields），保证下游不需要区分来源。
     """
-    prompt = (prompt or "").strip()
+    prompt = strip_sample_copy(prompt)
     intent, intent_conf, evidence = classify_intent(prompt)
     tone, tone_ev = detect_tone(prompt)
     brand = detect_brand(prompt)
@@ -230,12 +273,16 @@ def extract_brief(prompt: str) -> Dict[str, Any]:
         audience = defaults["audience"]
         missing.append("goal.audience")
     if not brand:
-        brand = "Your Product"
+        # 不印占位符：品牌没给就是没给，产物里拿主题名顶着（generators/_content.Pool.name）。
+        # 以前这里写 "Your Product"，随后原样出现在客户的成品上。
+        brand = ""
         missing.append("content.brand")
 
-    # 内容要点：从 prompt 切出短句作为 must_have 候选
+    # 内容要点：从 prompt 切出短句作为 must_have 候选。首句多半是「做一个××官网」这种
+    # 指令，不是要点；没有要点就空着——以前会拿一句默认文案凑数，那句话随后被印进成品。
+    # 留 8 条：「品牌××」「主推××」也占位，只留 6 条时用户写到第七个卖点就被悄悄截掉
     chips = [s.strip() for s in re.split(r"[，,。;；/、]", prompt) if 2 <= len(s.strip()) <= 24]
-    must_have = chips[:4] or [defaults["job_to_be_done"]]
+    must_have = [c for c in chips if not _LEAD_VERB_RE.match(c)][:8]
 
     brief = {
         "goal": {

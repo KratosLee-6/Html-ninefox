@@ -1,6 +1,7 @@
 """测试生成器与流水线：5 类内容产物 + 端到端 + 反馈迭代"""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -31,9 +32,15 @@ class TestGenerators:
         assert "--fox-primary" in html  # token 驱动
         assert len(html) > 3000
 
-    def test_deck_has_navigation_js(self):
-        html = gens.render("deck", rules.extract_brief(PROMPTS["deck"]), None, {})
-        assert "ArrowRight" in html and 'class="slide' in html
+    def test_deck_has_multiple_slides_with_pager(self):
+        """发布会：定尺分页 + 翻页栏（上一页 / 下一页 / 页码）+ 方向键翻页。选了七页就是七页。"""
+        html = gens.render("deck", rules.extract_brief(PROMPTS["deck"]), None,
+                           {"blocks": ["cover", "problem", "solution", "demo", "metrics", "roadmap", "ending"]})
+        pages = re.findall(r'<section class="page slide[^"]*" data-page="([^"]+)"', html)
+        assert pages == ["cover", "problem", "solution", "demo", "metrics", "roadmap", "ending"]
+        assert '<nav class="nav deckbar hud"' in html
+        assert 'id="prev"' in html and 'id="next"' in html
+        assert "ArrowRight" in html and "ArrowLeft" in html, "方向键翻页不能丢"
 
     def test_unknown_intent_falls_back_landing(self):
         html = gens.render("nope", {}, None, {})
@@ -120,9 +127,12 @@ def test_render_template_preview_is_real_html():
     assert "Html九尾狐" in html
     assert "--fox-bg" in html
 
+    # 模板预览走的是产物同一条渲染路：定尺分页、翻页栏、页码。七页就是七页
     deck = pipeline.render_template_preview("deck", "fox-pixel-garden")
-    assert 'class="slide"' in deck
-    assert '>1</b> / 7<' in deck
+    pages = re.findall(r'<section class="page slide[^"]*" data-page="([^"]+)"', deck)
+    assert pages == ["cover", "problem", "solution", "demo", "metrics", "roadmap", "ending"]
+    assert '<nav class="nav deckbar hud"' in deck
+    assert 'data-fox-chrome="01 / 07"' in deck
 
 
 @pytest.mark.parametrize("preset", [

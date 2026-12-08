@@ -220,11 +220,20 @@
       const fontNode = members.find(n => n.kind === 'font');
       const skillNode = members.find(n => n.kind === 'skill');
       const blockNodes = members.filter(n => n.kind === 'block');
-      const blockTexts = blockNodes.map(n => (n.data.text || '').trim()).filter(Boolean);
+      /* 区块节点上写的字是「这一页自己的内容」：按页 id 传给后端，不拼进需求——拼进去分不清是哪一页的，
+         还会被当成新的需求要点。没有页 id 的（设计吸收的组件）仍作为需求补充。 */
+      const pageTexts = {};
+      const blockTexts = [];
+      blockNodes.forEach(n => {
+        const text = (n.data.text || '').trim();
+        if (!text) return;
+        if (n.data.blockId) pageTexts[n.data.blockId] = text; else blockTexts.push(text);
+      });
       const blocks = [...new Set(blockNodes.map(n => n.data.blockId).filter(Boolean))];
       const galleryId = tplNode?.data?.gallery_id || blockNodes.find(n => n.data.gallery_id)?.data.gallery_id || null;
       const body = {
         prompt: [String(req.data.text || '').trim() || '请根据上传附件生成合适的 HTML 作品', ...blockTexts].join('\n'),
+        content: { pages: pageTexts },
         inputs: inputIds,
         intent,
         template: (styleNode && styleNode.data.preset) || (tplNode && (tplNode.data.template || tplNode.data.preset)) || null,
@@ -266,7 +275,18 @@
       drawEdges(); select(out.id);
       const outputFrame = document.getElementById('frame-' + out.id);
       outputFrame?.addEventListener('load', () => window.FoxMotion?.play('reveal', outputFrame, 'output:' + out.id), { once: true });
-      flash(`✓ ${INTENT_LABEL[d.intent]} · ${d.preset_id} · ${d.route_decision} · rev0`, true);
+      /* 页面报告跟着结果说清楚：只写了一句话时产物只有封面，不解释会被当成丢了 */
+      const genStage = (d.recipe_run?.stages || []).find(stage => stage.id === 'generate');
+      const pageNote = report => {
+        const pages = report?.output_summary?.pages;
+        if (!Array.isArray(pages?.rendered)) return '';
+        const notes = [];
+        if (pages.prompted?.length) notes.push(`${pages.prompted.length} 页标了「待补充」，点一下文字就能填`);
+        if (pages.skipped?.length) notes.push(`${pages.skipped.length} 页因为没有对应内容没出，补几句需求或拖几页进来`);
+        if (pages.unknown?.length) notes.push(`${pages.unknown.length} 个所选区块在这类产物里没有对应的页`);
+        return notes.length ? ' · ' + notes.join('；') : '';
+      };
+      flash(`✓ ${INTENT_LABEL[d.intent]} · ${d.preset_id} · ${d.route_decision} · rev0` + pageNote(genStage), true);
       window.FoxProjects?.load();
       loadProjectMemory();
       if (d.memory_applied?.applied?.length) flash('项目记忆已复用 ' + d.memory_applied.applied.length + ' 项；本次明确要求优先', true);

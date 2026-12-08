@@ -36,6 +36,28 @@ _FREEZE_CSS = """
 }
 [data-export-hide], .fox-export-hide { display: none !important; }
 """
+# 画廊设计系统渲染的产物（发布会）：每一页画在一张 1280×760 的画布上，靠脚本缩放贴合视口。
+# 导出时按画布自己的比例出图（视口比例不对，页边会留两条底色）；PDF 则把画布的绝对定位
+# 放开，让每一页各占一张。没有 #canvas 的产物不受影响。
+_KIT_CANVAS = """() => {
+    const page = document.querySelector('section.page');
+    const box = page || document.getElementById('canvas');
+    return box ? [box.offsetWidth, box.offsetHeight] : null;
+}"""
+# 设计系统的产物按画布定尺：逐页导出时把画布钉在视口左上角、按请求宽度放大，
+# 翻页脚本写的居中变换不再生效——页边不留底色条，也不被导航条顶偏
+_KIT_PNG_CSS = """
+html, body { height:__H__px !important; overflow:hidden !important; }
+#stage { position:static !important; overflow:hidden !important; display:block !important;
+  width:__W__px !important; height:__H__px !important; }
+#canvas { left:0 !important; top:0 !important; margin:0 !important; transform:none !important; zoom:__Z__ !important; }
+"""
+_KIT_PDF_CSS = """
+body { display:block !important; }
+#stage { overflow:visible !important; height:auto !important; min-height:0 !important; }
+#canvas { position:static !important; transform:none !important; width:__W__px !important; height:auto !important; }
+__SELECTOR__ { display:grid !important; }
+"""
 
 
 class _ArtifactParser(HTMLParser):
@@ -279,6 +301,19 @@ def _render(html_path: Path, output_dir: Path, manifest: dict[str, Any],
                 ))
                 scope = "long"
 
+            canvas = page.evaluate(_KIT_CANVAS) if scope == "pages" else None
+            if canvas:
+                # 画布自己有比例：图片按请求宽度等比定高，PDF 用画布原尺寸——页边不留底色条
+                request = dict(request)
+                if request["format"] == "png":
+                    request["height"] = max(240, min(2160, round(request["width"] * canvas[1] / canvas[0])))
+                    page.set_viewport_size({"width": request["width"], "height": request["height"]})
+                    page.add_style_tag(content=_KIT_PNG_CSS.replace("__W__", str(request["width"])).replace(
+                        "__H__", str(request["height"])).replace("__Z__", f"{request['width'] / canvas[0]:.4f}"))
+                else:
+                    request["width"], request["height"] = int(canvas[0]), int(canvas[1])
+                page.wait_for_timeout(150)
+
             if request["format"] == "png":
                 files = _render_png(page, output_dir, selector, selected, scope)
             else:
@@ -360,7 +395,9 @@ def _render_pdf(page, output_dir: Path, selector: str | None, pages: list[int], 
               overflow:hidden !important; break-after:page !important; page-break-after:always !important; }}
             {selector}[data-fox-export-skip] {{ display:none !important; }}
             .hud, .deck > .nav, .counter {{ display:none !important; }}
-        """)
+        """ + (   # 画廊设计系统的产物：页面是 grid，画布的绝对定位要放开
+            _KIT_PDF_CSS.replace("__W__", str(request["width"])).replace("__SELECTOR__", selector)
+            if page.evaluate(_KIT_CANVAS) else ""))
         page.pdf(
             path=str(target), width=f"{request['width']}px", height=f"{request['height']}px",
             print_background=True, prefer_css_page_size=True,

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Callable, Mapping, TypeAlias
 
 from . import llm, pipeline, recipe_run, revisions
 from .project_memory import ProjectMemoryStore
+from .template_gallery import gallery_recipe
 from .user_gallery import UserGalleryError, UserGalleryStore
 
 if TYPE_CHECKING:
@@ -449,8 +450,11 @@ class StudioApplication:
                 for key, value in gallery_styles.items():
                     if isinstance(value, str):
                         style_overrides.setdefault(key, value)
+        # 选了内置画廊模板而没另选配色时，带上它自己的预设——显式 template 仍优先（方便混搭风格）
+        builtin_recipe = gallery_recipe(gallery_id) if (gallery_id and not gallery_item) else {}
+        gallery_preset = str(builtin_recipe.get("preset") or "")
         remembered_template = memory_overrides.get("template")
-        template = request.template or (
+        template = request.template or gallery_preset or (
             remembered_template if isinstance(remembered_template, str) else None
         )
         design_tokens = gallery_item.get("design_tokens") if gallery_item else {}

@@ -53,7 +53,11 @@ const BLOCKS = [
   { id:'table', t:'数据表格' }, { id:'cover', t:'章节封面' }, { id:'quote', t:'大字口号' },
   { id:'road', t:'路线图' }, { id:'layers', t:'架构分层' }, { id:'cta', t:'CTA 行动栏' },
 ];
-const BLOCK_TEXT = {
+/* 旧版给每个基础区块垫过下面这些示例文案——一款虚构产品的定价、指标、口号。生成时它们被拼进需求，
+   印在用户的成品上：给保温杯官网拖一张「定价」页，需求里就多出「专业版 ¥99每月」。
+   区块节点上现在只放用户自己给这一页写的话（选填，按页 id 传给后端）。这张表只用来迁移：
+   存过盘的画布里，区块节点如果还带着这几句，加载时清掉。 */
+const LEGACY_BLOCK_TEXT = {
   hero:'主标题：把想法变成可交付的成果\n副标题：为高效团队打造的下一代创作工具',
   feats:'特性：Brief 标准 · 审美模板 · 反馈迭代 · 联盟路由',
   pricing:'价格：免费版 ¥0 / 专业版 ¥99每月 / 企业版 联系我们',
@@ -442,7 +446,11 @@ function addNode(kind, x, y, data = {}) {
     workspaceId: data.workspaceId ?? null,
     title: data.title || '', data };
   if (kind === 'requirement' && !n.data.text) n.data.text = '';
-  if (kind === 'block' && !n.data.text) n.data.text = BLOCK_TEXT[data.blockId] || '';
+  if (kind === 'block') {
+    // 区块节点上写的是这一页自己的内容（选填）。没写就空着——旧版在这里垫示例文案，它会进需求、上成品
+    if (n.data.text === undefined) n.data.text = '';
+    if (LEGACY_BLOCK_TEXT[n.data.blockId] === n.data.text) n.data.text = '';
+  }
   if (kind === 'template') { n.data.intent = n.data.intent || 'landing'; n.data.template = n.data.template || ''; }
   nodes.push(n); renderNode(n);
   if (kind !== 'ws' && n.workspaceId == null) {
@@ -492,7 +500,7 @@ function renderNode(n) {
   } else if (n.kind === 'block') {
     el.innerHTML = head('content', 'linear-gradient(135deg,var(--accent),var(--green))') +
       (n.data.preview_url ? `<div class="template-node-preview"><iframe src="${esc(n.data.preview_url)}" title="${esc(n.title)} HTML 预览" sandbox="allow-scripts allow-same-origin"></iframe></div>` : `<div class="thumb-mini">${miniOf('block', n.data.blockId)}</div>`) +
-      `<div class="node-body" style="padding-top:2px"><textarea data-bind="text" style="min-height:34px;font-size:var(--fs-sm)">${esc(n.data.text)}</textarea></div>
+      `<div class="node-body" style="padding-top:2px"><textarea data-bind="text" placeholder="这一页写什么（选填）" style="min-height:34px;font-size:var(--fs-sm)">${esc(n.data.text)}</textarea></div>
        ${nodePorts(n)}`;
   } else if (n.kind === 'template') {
     el.innerHTML = head('layout', 'linear-gradient(135deg,var(--accent),var(--green))') +
@@ -1136,6 +1144,15 @@ function recipeStageSummary(stage) {
   if (output.generator) values.push(output.generator);
   if (output.score !== undefined) values.push('质量 ' + output.score + ' 分');
   if (output.html_bytes) values.push(Math.ceil(output.html_bytes / 1024) + ' KB');
+  /* 页面报告：出了几页、几页是「待补充」提示版、几页因为没有内容没出 */
+  const pages = output.pages;
+  if (Array.isArray(pages?.rendered)) {
+    values.push(pages.rendered.length + ' 页');
+    if (pages.prompted?.length) values.push(pages.prompted.length + ' 页待补充');
+    if (pages.skipped?.length) values.push(pages.skipped.length + ' 页没有内容，没出');
+    /* 选了却没人接的区块（别的类型的页、不认识的 id）：说出来，不能悄悄忽略 */
+    if (pages.unknown?.length) values.push(pages.unknown.length + ' 个所选区块在这类产物里没有对应的页');
+  }
   if (stage?.model) values.push(stage.model);
   if (stage?.fallback_used === true) values.push('已兜底');
   if (stage?.error?.message) values.push(stage.error.message);
@@ -1376,7 +1393,6 @@ function renderPalette() {
       const [wx, wy] = ws ? [ws.x + 40 + Math.random() * (ws.w - 300), ws.y + 50 + Math.random() * (ws.h - 200)]
                           : toWorld({ clientX: 500, clientY: 300 });
       const n = addNode(item.drag.kind, wx, wy, JSON.parse(JSON.stringify(item.drag.data || {})));
-      if (item.drag.kind === 'block' && !n.data.text) n.data.text = BLOCK_TEXT[n.data.blockId] || '';
     };
     cardEl.addEventListener('dblclick', addPaletteItem);
     cardEl.addEventListener('click', () => {
@@ -1521,7 +1537,12 @@ async function init() {
     // 首次进入：预置 PPT 模板工作区（主要内容形态：HTML 载体的 PPT/文档优先）
     const ws = addNode('ws', 40, 60, { title:'工作区 1 · 我的 PPT 模板' });
     const req = addNode('requirement', 90, 130, { title:'需求' });
-    req.data.text = '做一个发布会 PPT，主题是 Html九尾狐创作工具，像素花园风格';
+    /* 预置需求写的是这个工具自己的真实情况：模板张数、可单页取用的页数从画廊现算，不写死。
+       以前只有一句话，点生成出来只有封面和结尾——另外靠区块上垫的示例文案凑数。 */
+    const pageCount = state.gallery.reduce((sum, item) => sum + (item.pages?.length || 0), 0);
+    req.data.text = ['做一个发布会 PPT，主题是 Html九尾狐创作工具，像素花园风格',
+      state.gallery.length ? state.gallery.length + ' 张真实模板' : '',
+      pageCount ? pageCount + ' 页可以单页取用' : '', LAYOUTS.length + ' 类内容'].filter(Boolean).join('，');
     const t = document.getElementById('node-' + req.id); t.querySelector('textarea').value = req.data.text;
     const tpl = addNode('template', 90, 330, { title:'发布会 PPT', intent:'deck' });
     const defaultStyle = state.templates.find(item => item.id === 'fox-pixel-garden') || state.templates[0];
@@ -1530,7 +1551,8 @@ async function init() {
       swatches: defaultStyle ? [defaultStyle.tokens.bg, defaultStyle.tokens.primary, defaultStyle.tokens.accent]
                              : ['#FFFDF6', '#173C8F', '#49B894'] });
     const cover = addNode('block', 350, 330, { title:'章节封面', blockId:'cover' });
-    select(null);
+    /* 首屏要等好几趟网络才落定，期间用户可能已经选中了别的节点：只清预置节点，不清人家的选择 */
+    if (!selected || [ws, req, tpl, st, cover].some(x => x.id === selected)) select(null);
     $('#empty-hint').style.display = 'none';
   }
   renderPalette(); renderWorkspaceNavigator(); timeline(); updateWsCount();

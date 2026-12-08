@@ -1,154 +1,137 @@
-"""archdoc.py · 架构文档生成器（技术方案/架构图页）
+"""archdoc.py · 技术文档（架构 / 方案）：用画廊设计系统渲染
 
-区块：title → layer_diagram → flow → component_table → decisions
-分层图与流程图用纯 CSS（无 SVG 依赖），可直接进评审。
+旧版在没给内容时画的是 Html九尾狐 自己：五层架构（入口层 / 编排层 / 联盟层…）、六个组件
+的流水线、一张八行的组件清单、三条它自己的技术决策。用户要的是自己系统的架构文档，
+拿到的是别人的。
+
+这一版：版式来自画廊（分层图、决策记录、方案对比、背景陈述），内容只来自用户——标题、
+要点、导入的素材、brief 里写明的分层 / 流程 / 表格 / 决策。页面计划与版式装配见 _pages.py。
 """
-
 from __future__ import annotations
 
-from typing import Any, Dict
+from . import _content as cx, _pages as pages
+from ._pages import GENERIC, Builder, Spec, _meta_of, _titled, flow_of, layers_of, primitive_aliases
 
-from ._shared import (base_css, block_ids_of, blocks_of, brand_line, brand_of, content_of, esc, html_shell,
-                      page_sections_html, page_sections_of)
-
-_EXTRA = """
-.doc { max-width:960px; margin:0 auto; padding:56px 32px 80px; }
-.doc-head { border-bottom:2px solid var(--fox-text); padding-bottom:24px; margin-bottom:40px; }
-.doc-head .meta { color:var(--fox-muted); font-size:.85rem; margin-top:10px;
-  display:flex; gap:18px; flex-wrap:wrap; }
-.doc h1 { font-size:2.1rem; letter-spacing:-.01em; }
-.doc h2 { font-size:1.35rem; margin:44px 0 18px; display:flex; align-items:center; gap:12px; }
-.doc h2 .idx { color:var(--fox-primary); font-size:.85rem; font-weight:800;
-  letter-spacing:.1em; }
-.layers { display:grid; gap:12px; margin:22px 0; }
-.layer { display:flex; align-items:center; gap:18px; padding:18px 22px; }
-.layer .name { font-weight:800; width:130px; flex:none; }
-.layer .desc { color:var(--fox-muted); font-size:.92rem; }
-.layer .chips { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
-.chip { font-size:.75rem; padding:3px 10px; border-radius:999px;
-  background:color-mix(in srgb, var(--fox-primary) 12%, transparent); color:var(--fox-primary);
-  font-weight:600; white-space:nowrap; }
-.layer.core { border-left:4px solid var(--fox-primary); }
-.layer.allied { border-left:4px solid var(--fox-accent); }
-.flow { display:flex; align-items:stretch; gap:0; margin:24px 0 10px; flex-wrap:wrap; }
-.fnode { flex:1; min-width:130px; padding:16px 14px; text-align:center; position:relative; }
-.fnode .t { font-weight:700; font-size:.92rem; }
-.fnode .d { color:var(--fox-muted); font-size:.78rem; margin-top:4px; }
-.fnode:not(:last-child)::after { content:'→'; position:absolute; right:-13px; top:50%;
-  transform:translateY(-50%); color:var(--fox-primary); font-weight:800; z-index:1; }
-.gap-arrow { flex:none; width:26px; }
-table.spec { width:100%; border-collapse:collapse; font-size:.9rem; margin-top:8px; }
-table.spec th { text-align:left; padding:10px 14px; color:var(--fox-muted); font-weight:600;
-  border-bottom:2px solid var(--fox-border); font-size:.8rem; letter-spacing:.05em; }
-table.spec td { padding:12px 14px; border-bottom:1px solid var(--fox-border);
-  vertical-align:top; }
-table.spec td:first-child { font-weight:700; white-space:nowrap; }
-.decision { padding:20px 24px; margin-bottom:12px; }
-.decision h4 { font-size:1rem; margin-bottom:6px; }
-.decision p { color:var(--fox-muted); font-size:.92rem; }
-.badge { display:inline-block; font-size:.72rem; padding:2px 10px; border-radius:999px;
-  font-weight:700; margin-left:8px; vertical-align:2px; }
-.badge.own { background:color-mix(in srgb, var(--fox-primary) 14%, transparent);
-  color:var(--fox-primary); }
-.badge.allied { background:color-mix(in srgb, var(--fox-accent) 14%, transparent);
-  color:var(--fox-accent); }
-.note { color:var(--fox-muted); font-size:.85rem; margin-top:10px; }
-"""
-
-_LAYERS = [
-    ("入口层", "CLI / Web 工作台 / Claude Code Skill 三端统一走同一流水线", ["CLI", "Serve", "SKILL.md"], "allied"),
-    ("编排层", "5 专家流水线：Brief → Style → Asset → Generate → Feedback", ["Pipeline"], "core"),
-    ("联盟层", "意图路由到联盟 skill，未安装则本地生成器兜底", ["guizang-ppt", "huashu-design", "archify"], "allied"),
-    ("沉淀层", "Brief 库 / 审美模板库 / 反馈库，本地文件 + git 可分享", ["~/.htmlninefox/"], "core"),
-    ("模型层", "LiteLLM 多模型路由 + 磁盘缓存 + 成本追踪；离线规则引擎兜底", ["LiteLLM", "Rules"], "core"),
-]
-
-_FLOW = [
-    ("用户需求", "一句话 Brief"),
-    ("Brief Expert", "结构化五字段"),
-    ("Style Expert", "token 决策"),
-    ("Asset Expert", "区块规划"),
-    ("Generate", "单文件 HTML"),
-    ("Feedback", "token 迭代"),
-]
-
-_COMPONENTS = [
-    ("rules.py", "离线规则引擎", "意图分类 / Brief 抽取 / 反馈解析，无 LLM 可用", "自研"),
-    ("brief_expert", "Brief 专家", "LLM 优先 + 规则兜底，输出 Brief 标准 v0.1 JSON", "自研·核心"),
-    ("style_expert", "风格专家", "6 风格预设 × token 匹配，LLM 增强", "自研·核心"),
-    ("asset_expert", "资产专家", "按内容类型规划区块与图表数据", "自研"),
-    ("generate_expert", "生成专家", "5 类内容生成器，CSS 变量驱动", "自研·核心"),
-    ("feedback_expert", "反馈专家", "口语反馈 → token 变更 → 重渲染", "自研·核心"),
-    ("alliance/router", "联盟路由", "skill-manifest.yaml 协议 + 本地 fallback", "联盟"),
-    ("server/", "Web 端", "stdlib http.server REST API + 工作台", "自研"),
-]
-
-_DECISIONS = [
-    ("为什么生成器不用 React/构建链？", "单文件 HTML 零依赖可发布——双击即开，符合「能交付的 HTML」定位。"),
-    ("为什么 LLM 是可选依赖？", "0 资金原则：离线规则引擎保证无 Key 可用，有 Key 时体验增强而非必需。"),
-    ("为什么反馈走 token 而非改 DOM？", "改 token → 重渲染 = 沉淀可复用审美模板；改 DOM = 一次性修补。"),
-]
+VOCAB = ["title", "context", "architecture", "flow", "compare", "table", "decisions"]
+# 主视觉 / 封面 → 封面页，架构分层 → 架构页，路线图 → 流程页，数据表格 → 组件页；其余基础区块走通用角色
+ALIASES = {
+    "title": "title", "cover": "title", "context": "context", "background": "context", "proposal": "context",
+    "architecture": "architecture", "layer_diagram": "architecture", "arch": "architecture",
+    "flow": "flow", "process": "flow", "compare": "compare", "options": "compare",
+    "component_table": "table", "table": "table", "decisions": "decisions", "decision": "decisions",
+    "tradeoffs": "decisions",
+    **primitive_aliases(hero="title", cover="title", layers="architecture", road="flow", table="table"),
+}
+STRUCTURAL = {"title"}
+ROLES = {
+    "title": ("cover", "封面"), "context": ("statement", "背景"), "architecture": ("arch", "架构"),
+    "flow": ("steps", "流程"), "compare": ("compare", "方案对比"), "table": ("table", "组件"),
+    "decisions": ("record", "决策"),
+}
+ACCEPTS = {
+    "title": ("cover", "statement"), "context": ("statement", "stack", "split"),
+    "architecture": ("arch", "stack", "table"), "flow": ("steps", "list", "stack"),
+    "compare": ("compare", "list", "stack"), "table": ("table", "list"),
+    "decisions": ("record", "list", "stack", "close"),
+}
+PROMPTS = {
+    "context": ("背景", "写下这份方案要解决的问题和前提。"),
+    "architecture": ("架构分层", "一层一行：层名，加一句职责说明。"),
+    "flow": ("流程", "按先后写下每一步。"),
+    "compare": ("方案对比", "每个方案的名字和各自的要点。"),
+    "table": ("组件清单", "写上表头和每一行数据，一行一条。"),
+    "decisions": ("决策记录", "每条决策一个标题，下面写理由。"),
+}
+SLOTS = {"flow": ["第一步", "第二步", "第三步"]}
 
 
-def render(brief: dict, style: dict, assets: dict) -> str:
-    preset = style
-    brand = brand_of(brief)
-    core = content_of(brief, "core_message", "系统架构与关键决策")
-    blocks = block_ids_of(assets, ["title", "layer_diagram", "flow", "component_table", "decisions"])
+def _context(pool: cx.Pool) -> str:
+    return pool.copy("context", "background", "problem") or pool.section_text("背景", "上下文", "目标", "现状")
 
-    # A page's sections are the project's content: they replace the built-in
-    # copy. Clearing `blocks` makes every vocabulary branch below skip — a
-    # page's ids match none of them, and this generator's shell alone is 26
-    # characters, so without this the page renders as an empty document.
-    page_sections = page_sections_of(assets)
-    if page_sections:
-        blocks = []
 
-    parts = ['<main class="doc">']
-    if "title" in blocks:
-        parts.append(f"""
-<header class="doc-head">
-  <h1>{esc(brand_line(brand, content_of(brief, "headline", core)))}</h1>
-  <div class="meta"><span>版本 v0.2</span><span>2026-08-29</span>
-    <span>状态：评审稿</span><span>作者：Html九尾狐 生成</span></div>
-</header>""")
+def _decisions(pool: cx.Pool) -> list[tuple[str, list[str]]]:
+    """决策：[{title, text}]，标题写着「决策」的导入分块，或一行一条的文字。
 
-    if "layer_diagram" in blocks:
-        layers = "".join(f"""
-  <div class="layer card {cls}">
-    <span class="name">{esc(name)}</span>
-    <span class="desc">{esc(desc)}</span>
-    <span class="chips">{''.join(f'<span class="chip">{esc(c)}</span>' for c in chips)}</span>
-  </div>""" for name, desc, chips, cls in _LAYERS)
-        parts.append(f'<h2><span class="idx">01</span>系统分层</h2><div class="layers">{layers}</div>'
-                     '<p class="note">实心边 = 自研核心，彩色边 = 联盟/生态。</p>')
+    这一页自己写了字的先用它——同一个角色选了两页时，后一页不能把前一页的决策再印一遍。"""
+    own = pool.own_text()
+    if own:
+        return [(line, []) for line in cx.lines_of(own, 5)]
+    raw = pool.structured("decisions", "decision_records")
+    if isinstance(raw, (list, tuple)):
+        out = []
+        for item in raw:
+            if isinstance(item, dict) and (item.get("title") or item.get("q")):
+                out.append((str(item.get("title") or item.get("q")),
+                            cx.paragraphs_of(item.get("text") or item.get("a") or item.get("content"))[:3]))
+        return out[:5]
+    # 标题写着「决策」的导入分块：三段话以内才放到这一页，更长的那块自己出一页
+    sections = pool.whole(pool.sections_for("决策", "取舍", "结论"),
+                          lambda secs: all(len(cx.paragraphs_of(s.get("content"))) <= 3 for s in secs))
+    if sections:
+        return [(str(s.get("heading") or ""), cx.paragraphs_of(s.get("content"))[:3]) for s in sections]
+    return [(line, []) for line in pool.lines("decisions")]
 
-    if "flow" in blocks:
-        flow = "".join(f"""
-    <div class="fnode card"><div class="t">{esc(t)}</div><div class="d">{esc(d)}</div></div>"""
-                       for t, d in _FLOW)
-        parts.append(f'<h2><span class="idx">02</span>生成流水线</h2><div class="flow">{flow}</div>')
 
-    if "component_table" in blocks:
-        rows = "".join(f"""
-  <tr><td>{esc(mod)}</td><td>{esc(name)}</td><td>{esc(desc)}</td>
-      <td><span class="badge {'own' if '自研' in own else 'allied'}">{esc(own)}</span></td></tr>"""
-                       for mod, name, desc, own in _COMPONENTS)
-        parts.append(f"""
-<h2><span class="idx">03</span>组件清单</h2>
-<table class="spec"><thead><tr><th>模块</th><th>名称</th><th>职责</th><th>归属</th></tr></thead>
-<tbody>{rows}</tbody></table>""")
+def bundle(pool: cx.Pool, role: str) -> dict:
+    if role == "title":
+        return {"title": pool.cover, "lead": pool.copy("subheadline", "summary")}
+    if role == "context":
+        title, lead, paras = _titled(_context(pool), pool.copy("context_title") or "背景")
+        return {"title": title, "lead": lead, "paras": paras}
+    if role == "architecture":
+        return {"title": pool.copy("architecture_title") or "架构分层", "lead": pool.copy("architecture_sub"),
+                "items": [(chip, "") for chip in pool.chips[:5]],
+                "extra": {"layers": layers_of(pool), "flow": flow_of(pool)}}
+    if role == "flow":
+        return {"title": pool.copy("flow_title") or "流程", "lead": pool.copy("flow_sub"),
+                "items": [(name, "") for name in flow_of(pool)]}
+    if role == "compare":
+        return {"title": pool.copy("compare_title") or "方案对比", "lead": pool.copy("compare_sub"), "plans": pool.plans()}
+    if role == "table":
+        return {"title": pool.copy("table_title") or "组件清单", "lead": pool.copy("table_sub"),
+                "table": pool.table("组件", "模块", "接口", "清单")}
+    # decisions
+    return {"title": pool.copy("decisions_title") or "决策记录", "lead": pool.copy("decisions_sub"),
+            "extra": {"decisions": _decisions(pool)}}
 
-    if "decisions" in blocks:
-        decs = "".join(f"""
-  <div class="decision card"><h4>Q：{esc(q)}</h4><p>{esc(a)}</p></div>"""
-                       for q, a in _DECISIONS)
-        parts.append(f'<h2><span class="idx">04</span>关键决策</h2>{decs}')
 
-    if page_sections:
-        parts.append(page_sections_html(page_sections, section_cls="",
-                                        item_cls="card"))
+def has_content(role: str, pool: cx.Pool) -> bool:
+    if role == "context":
+        return bool(_context(pool))
+    if role == "architecture":
+        return len(layers_of(pool)) >= 2
+    if role == "flow":
+        return len(flow_of(pool)) >= 2
+    if role == "compare":
+        return len(pool.plans()) >= 2
+    if role == "table":
+        return bool(pool.table("组件", "模块", "接口", "清单")[1])
+    if role == "decisions":
+        return bool(_decisions(pool))
+    return False
 
-    parts.append("</main>")
-    return html_shell(f"{brand} · 架构文档", preset, "\n".join(parts), _EXTRA,
-                      generator="htmlninefox-v0.2/archdoc")
+
+def b_record(pool: cx.Pool, B: dict, shape: dict) -> dict:
+    if B["prompt"] or not B["extra"].get("decisions"):
+        sections = [(cx.PROMPT + "决策标题", [B["lead"]])]
+    else:
+        sections = [(head or cx.PROMPT + "决策标题", paras) for head, paras in B["extra"]["decisions"]]
+    c = {"sections": [(head, paras) for head, paras in sections]}
+    if not B["prompt"]:
+        c["meta"] = [("决策", f"{pages._ordinal(len(sections) - 1)}项")] + _meta_of(pool)
+    return c
+
+
+BUILDERS: dict[str, Builder] = {**GENERIC, "record": b_record}
+NEEDS = {"record": lambda B: bool(B["extra"].get("decisions"))}
+
+
+def render(brief: dict, style: dict | None, assets: dict, report: dict | None = None) -> str:
+    return pages.render(SPEC, brief, style, assets, report)
+
+SPEC = Spec(
+    intent="archdoc", vocabulary=VOCAB, aliases=ALIASES, structural=STRUCTURAL,
+    defaults={role: layout for role, (layout, _) in ROLES.items()}, accepts=ACCEPTS,
+    labels={role: label for role, (_, label) in ROLES.items()}, bundle=bundle, has_content=has_content,
+    prompts=PROMPTS, builders=BUILDERS, needs=NEEDS, slots=SLOTS, first="title",
+)

@@ -131,11 +131,14 @@ class GenerateExpert(BaseExpert):
                     "generator": f"alliance:{route.get('skill')}",
                     "skill_used": route.get("skill")}
 
-        html = generators.render(intent, brief, preset, assets)
+        report: Dict[str, Any] = {}
+        html = generators.render(intent, brief, preset, assets, report)
         if output_path:
             Path(output_path).parent.mkdir(parents=True, exist_ok=True)
             Path(output_path).write_text(html, encoding="utf-8")
         return {"html": html, "intent": intent,
                 "generator": f"local:{intent}-v0.2",
                 "skill_used": route.get("skill_used_fallback") if route else None,
-                "fallback_used": True}
+                "fallback_used": True,
+                # 页面报告：渲染器出了哪些页、哪些因为没有内容没出、哪些是「待补充」提示版
+                "report": report}

@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -98,9 +99,19 @@ def test_gallery_manifest_tone_labels_complete():
         assert motion_params_for(item["tone"])["archetype"] in MOTION_ARCHETYPES
 
 
+def _motion_meta(html: str) -> dict[str, int]:
+    """产物头部的动效参数：ink = 标题落纸时长，step / cap = 卡片依次显形的间隔与上限。"""
+    meta = re.search(r'name="htmlninefox-motion" content="([^"]+)"', html)
+    assert meta, "产物缺少动效参数"
+    return {key: int(value) for key, value in (part.split("=") for part in meta.group(1).split(";"))}
+
+
 def test_archetype_params_reach_generated_product():
-    """端到端：energetic 原型的 ink/ambient 真出现在渲染产物里。"""
-    from htmlninefox.generators import _tokens, render as _  # noqa: F401
+    """端到端：energetic 原型的 ink 与卡片显形间隔真的出现在渲染产物里。
+
+    设计系统之后没有环境光带了（不做无限循环的动效），原型里的 ambient 一轴不再进产物；
+    卡片依次显形的间隔与上限接替了 stagger 这一轴。"""
+    from htmlninefox.generators import _tokens
     from htmlninefox.generators.landing import render as render_landing
     preset = dict(match_preset(
         {"brief": {"style": {"tone": "dark"},
@@ -110,14 +121,15 @@ def test_archetype_params_reach_generated_product():
         {"brief": {"brand": "狐构", "headline": "开发者平台",
                    "style": {"tone": "dark"}}},
         preset, {})
-    assert "fox-ink-drop 0.6s" in html, "energetic ink 0.6s 未进产物"
-    assert "fox-ambient-drift 12s" in html, "energetic ambient 12s 未进产物"
-    assert "Math.min(200," in html and "* 24)" in html, "energetic stagger 未进产物"
+    assert _motion_meta(html) == {"ink": 600, "step": 24, "cap": 200}, "energetic 的动效参数未进产物"
+    assert ":root{--fx-ink:600ms;--fx-step:24ms}" in html, "动效时长没有交给样式变量"
+    assert "animation:fx-ink var(--fx-ink,700ms)" in html, "标题入场没有读动效变量"
+    assert "Math.min(200," in html and "*24)" in html, "energetic stagger 未进产物"
     # 默认（无 _motion 的旧式 preset）保持 0.8.7 现值——向后兼容
     legacy = render_landing(
         {"brief": {"brand": "狐构", "headline": "开发者平台"}},
         dict(_tokens.PRESETS["linear-light"]), {})
-    assert "fox-ink-drop 0.7s" in legacy and "fox-ambient-drift 26s" in legacy
+    assert _motion_meta(legacy) == {"ink": 700, "step": 60, "cap": 360}, "旧式预设的默认动效变了"
 
 
 def test_mutation_dropping_a_matrix_mapping_is_caught():
@@ -190,18 +202,17 @@ def test_generate_rejects_unknown_tone(workbench):
 
 def test_generate_output_carries_tone_motion(workbench):
     """端到端：tone 覆盖 → pipeline 注入 brief → style_expert 重匹配 →
-    渲染产物携带原型的真实动效参数。vibrant→playful(0.6s/14s)，
-    editorial→premium(0.9s/32s)。"""
-    cases = {"vibrant": ("fox-ink-drop 0.6s", "fox-ambient-drift 14s"),
-             "editorial": ("fox-ink-drop 0.9s", "fox-ambient-drift 32s")}
-    for tone, (ink_needle, ambient_needle) in cases.items():
+    渲染产物携带原型的真实动效参数。vibrant→playful(600ms / 步长 30ms / 上限 240ms)，
+    editorial→premium(900ms / 70ms / 420ms)。"""
+    cases = {"vibrant": {"ink": 600, "step": 30, "cap": 240},
+             "editorial": {"ink": 900, "step": 70, "cap": 420}}
+    for tone, expected in cases.items():
         result = _generate(workbench, {
             "prompt": "做一个智能水杯的落地页：三档控温", "intent": "landing",
             "tone": tone, "quiet_llm": True})
         name = result["project_name"]
         html = (workbench.output_root / name / "output.html").read_text(encoding="utf-8")
-        assert ink_needle in html, f"{tone}: {ink_needle} 未进产物"
-        assert ambient_needle in html, f"{tone}: {ambient_needle} 未进产物"
+        assert _motion_meta(html) == expected, f"{tone}: 动效参数未进产物"
 
 
 def test_generate_without_tone_keeps_automatic_match(workbench):
@@ -211,7 +222,7 @@ def test_generate_without_tone_keeps_automatic_match(workbench):
         "quiet_llm": True})
     html = (workbench.output_root / result["project_name"]
             / "output.html").read_text(encoding="utf-8")
-    assert "fox-ink-drop 0.6s" in html and "fox-ambient-drift 12s" in html
+    assert _motion_meta(html) == {"ink": 600, "step": 24, "cap": 200}
 
 
 def test_recipe_run_endpoint_returns_stages(workbench):

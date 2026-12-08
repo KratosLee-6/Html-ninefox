@@ -760,7 +760,12 @@ DECK_JS = (
     "function show(n){index=(n+pages.length)%pages.length;"
     "pages.forEach(function(p,i){p.classList.toggle('on',i===index);"
     "if(i===index){p.removeAttribute('aria-hidden')}else{p.setAttribute('aria-hidden','true')}});"
-    "if(counter){counter.textContent=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0')}}"
+    "var kids=pages[index]?pages[index].querySelectorAll('.card,.rrow'):[];"
+    "for(var k=0;k<kids.length;k++){kids[k].style.setProperty('--i',Math.min(k,8))}"
+    "if(counter){var t=String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');"
+    # 用户产物里翻页计数是版面骨架（data-fox-chrome），不是文本节点：点选即改要求 DOM 文本数
+    # 与服务端映射表一致，JS 往 counter 里写字会让两边对不上
+    "if(counter.hasAttribute('data-fox-chrome')){counter.setAttribute('data-fox-chrome',t)}else{counter.textContent=t}}}"
     "var prev=document.querySelector('[data-prev]'),next=document.querySelector('[data-next]');"
     "if(prev){prev.onclick=function(){show(index-1)}}if(next){next.onclick=function(){show(index+1)}}"
     "addEventListener('keydown',function(e){"
@@ -1231,7 +1236,7 @@ def tile(title: str, text: str = "", ic: str | None = None, number: str | None =
 
 
 def point(ic: str, title: str, text: str) -> str:
-    return f'<li><div class="ico">{icon(ic, 22)}</div><div><b>{esc(title)}</b><span>{esc(text)}</span></div></li>'
+    return f'<li class="point"><div class="ico">{icon(ic, 22)}</div><div><b>{esc(title)}</b><span>{esc(text)}</span></div></li>'
 
 
 def step(n: int, title: str, text: str, tag: str = "") -> str:
@@ -1241,7 +1246,7 @@ def step(n: int, title: str, text: str, tag: str = "") -> str:
 
 def timeline(items: list[tuple[str, str, str, bool]]) -> str:
     return '<div class="tl" style="--n:' + str(len(items)) + '">' + "".join(
-        f'<div><span class="yr">{esc(year)}</span><i class="{"done" if done else ""}"></i>'
+        f'<div class="ti"><span class="yr">{esc(year)}</span><i class="{"done" if done else ""}"></i>'
         f'<h3>{esc(title)}</h3><p>{esc(text)}</p></div>' for year, title, text, done in items) + "</div>"
 
 
@@ -1290,9 +1295,11 @@ def lay_cover(c: dict) -> str:
 
 def lay_statement(c: dict) -> str:
     xl = " xl" if c.get("xl") else ""
+    # size：标题字号（px）——用户产物的标题多长都有，生成器按文字栏宽度算好了传进来
+    size = f' style="font-size:{int(c["size"])}px"' if c.get("size") else ""
     note = (f'<div class="note">{"".join(f"<span>{esc(x)}</span>" for x in c["note"])}</div>' if c.get("note") else "")
     return (f'<div class="statement"><div class="eyebrow">{esc(c.get("kicker", ""))}</div>'
-            f'<h1 class="disp{xl}">{title_html(c["title"])}</h1>'
+            f'<h1 class="disp{xl}"{size}>{title_html(c["title"])}</h1>'
             + (f'<p class="lead">{esc(c["lead"])}</p>' if c.get("lead") else "") + note + "</div>")
 
 
@@ -1302,7 +1309,7 @@ def lay_stack(c: dict) -> str:
 
 def lay_tiles(c: dict) -> str:
     cols = c.get("cols", 3)
-    body = '<div class="tiles ' + f"c{cols}" + '">' + "".join(
+    body = '<div class="tiles ' + f"c{cols}" + (f" {c['cls']}" if c.get("cls") else "") + '">' + "".join(
         tile(t[0], t[1] if len(t) > 1 else "", ic=t[2] if len(t) > 2 and t[2] else None,
              number=t[3] if len(t) > 3 else None, cls=t[4] if len(t) > 4 else "", tail=t[5] if len(t) > 5 else "")
         for t in c["tiles"]) + "</div>"
@@ -1326,7 +1333,8 @@ def lay_showcase(c: dict) -> str:
 
 
 def lay_stats(c: dict) -> str:
-    body = '<div class="stats ' + f"c{len(c['stats'])}" + '">' + "".join(stat(*s) for s in c["stats"]) + "</div>"
+    body = '<div class="stats ' + f"c{len(c['stats'])}" + (f" {c['cls']}" if c.get("cls") else "") + '">' \
+        + "".join(stat(*s) for s in c["stats"]) + "</div>"
     return f'<div class="stack">{_sec_head(c)}{body}</div>'
 
 
@@ -1364,8 +1372,9 @@ def lay_works(c: dict) -> str:
 def lay_close(c: dict) -> str:
     meta = (f'<div class="meta">{"".join(f"<span><b>{esc(k)}</b>{esc(v)}</span>" for k, v in c["meta"])}</div>'
             if c.get("meta") else "")
+    size = f' style="font-size:{int(c["size"])}px"' if c.get("size") else ""
     return (f'<div class="close"><div class="eyebrow" style="--t-primary:var(--t-accent)">{esc(c.get("kicker", ""))}</div>'
-            f'<h1 class="disp">{title_html(c["title"])}</h1>' + (f'<p class="lead">{esc(c["lead"])}</p>' if c.get("lead") else "")
+            f'<h1 class="disp"{size}>{title_html(c["title"])}</h1>' + (f'<p class="lead">{esc(c["lead"])}</p>' if c.get("lead") else "")
             + _actions(c.get("actions")) + meta + "</div>")
 
 
@@ -1377,18 +1386,20 @@ def lay_table(c: dict) -> str:
 def lay_splitband(c: dict) -> str:
     """海报内页：左右两块满幅色面。"""
     left, right = c["left"], c["right"]
+    size = f' style="font-size:{int(c["size"])}px"' if c.get("size") else ""
     return (f'<div class="splitband"><div style="background:var(--t-primary);color:var(--t-on-primary)">'
-            f'<span class="big">{esc(left[0])}</span><b>{esc(left[1])}</b><span class="desc">{esc(left[2])}</span></div>'
-            f'<div style="background:var(--t-accent);color:var(--t-bg)"><span class="big">{esc(right[0])}</span>'
+            f'<span class="big"{size}>{esc(left[0])}</span><b>{esc(left[1])}</b><span class="desc">{esc(left[2])}</span></div>'
+            f'<div style="background:var(--t-accent);color:var(--t-bg)"><span class="big"{size}>{esc(right[0])}</span>'
             f'<b>{esc(right[1])}</b><span class="desc">{esc(right[2])}</span></div></div>')
 
 
 # ---- 自带整页外框的版式（不套通用页眉页脚） ----
 def lay_poster(c: dict) -> str:
     band = "".join(f'<div><b>{esc(k)}</b><span>{esc(v)}</span></div>' for k, v in c["info"])
+    size = f' style="font-size:{int(c["size"])}px;line-height:1.02"' if c.get("size") else ""
     return (f'<div class="poster"><div class="top"><span>{esc(c["brand"])}</span><span>{esc(c["tag"])}</span></div>'
             f'<div class="mid"><div class="eyebrow" style="color:var(--t-accent)">{esc(c.get("kicker", ""))}</div>'
-            f'<h1 class="mega">{title_html(c["title"])}</h1><p class="sub">{esc(c["sub"])}</p></div>'
+            f'<h1 class="mega"{size}>{title_html(c["title"])}</h1><p class="sub">{esc(c["sub"])}</p></div>'
             f'<div class="infoband">{band}</div></div>')
 
 
@@ -1402,8 +1413,9 @@ def _doc_side(c: dict) -> str:
 
 
 def lay_doc(c: dict) -> str:
+    size = f' style="font-size:{int(c["size"])}px"' if c.get("size") else ""
     return (f'<div class="doc">{_doc_side(c)}<div class="doc-main"><div><div class="eyebrow">{esc(c.get("kicker", ""))}</div>'
-            f'<h1 class="h1">{title_html(c["title"])}</h1>'
+            f'<h1 class="h1"{size}>{title_html(c["title"])}</h1>'
             + (f'<p class="lead">{esc(c["lead"])}</p>' if c.get("lead") else "") + f'</div>'
             f'<div class="doc-body{" two" if c.get("two") else ""}">{c["body"]}</div></div></div>')
 
@@ -1419,7 +1431,8 @@ def _dash_side(c: dict) -> str:
 
 
 def lay_dash(c: dict) -> str:
-    kpis = '<div class="kpis">' + "".join(kpi(*k) for k in c["kpis"]) + "</div>"
+    kpis = '<div class="kpis' + (f" c{len(c['kpis'])}" if len(c["kpis"]) != 4 else "") + '">' + \
+        "".join(kpi(*k) for k in c["kpis"]) + "</div>"
     panels = f'<div class="panels {c.get("panel_cls", "c2")}">{c["panels"]}</div>'
     return (f'<div class="dash">{_dash_side(c)}<div class="dash-main">'
             f'<div class="dash-top"><h1>{esc(c["title"])}</h1>'
@@ -1432,8 +1445,9 @@ def lay_record(c: dict) -> str:
     main = "".join(
         f'<div class="rec-sec"><h2>{esc(head)}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in paras) + "</div>"
         for head, paras in c["sections"])
-    side = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in c["meta"])
-    return f'<div class="record"><div class="rec-main">{main}</div><div class="card rec-side">{side}</div></div>'
+    side = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in c.get("meta") or ())
+    return (f'<div class="record"><div class="rec-main">{main}</div><div class="card rec-side">{side}</div></div>'
+            if side else f'<div class="record"><div class="rec-main">{main}</div></div>')
 
 
 def lay_board(c: dict) -> str:
@@ -1453,8 +1467,10 @@ def lay_arch(c: dict) -> str:
     layers = "".join(
         f'<div class="card layer"><div class="ico">{icon(ic, 22)}</div><div><b>{esc(name)}</b>'
         f'<span>{esc(note)}</span></div></div>' for name, note, ic in c["layers"])
+    # 用户没给数据流时只画分层
     flow = (f'<div class="flow"><span class="node">{esc(c["flow"][0])}</span>'
-            + "".join(icon("arrow", 18) + f'<span class="node">{esc(n)}</span>' for n in c["flow"][1:]) + "</div>")
+            + "".join(icon("arrow", 18) + f'<span class="node">{esc(n)}</span>' for n in c["flow"][1:]) + "</div>"
+            if c.get("flow") else "")
     points = f'<ul class="points">{"".join(point(*p) for p in c["points"])}</ul>' if c.get("points") else ""
     right = (f'<div><h1 class="h1">{title_html(c["title"])}</h1>'
              + (f'<p class="p" style="margin-top:16px">{esc(c["text"])}</p>' if c.get("text") else "") + points + "</div>")
@@ -1485,7 +1501,7 @@ def lay_list(c: dict) -> str:
             rows += (f'<div class="card rrow">{head}<div><b>{esc(title)}</b>'
                      + (f"<p>{esc(text)}</p>" if text else "") + "</div>"
                      + (f'<div class="rtail">{tail}</div>' if tail else "") + "</div>")
-    return f'<div class="stack">{_sec_head(c)}<div class="rowlist">{rows}</div></div>'
+    return f'<div class="stack">{_sec_head(c)}<div class="rowlist{c["cls"] if c.get("cls") else ""}">{rows}</div></div>'
 
 
 def lay_essay(c: dict) -> str:
@@ -1505,6 +1521,12 @@ LAYOUTS: dict[str, Layout] = {
 
 # 这些版式自己撑满整页，不套通用页眉页脚
 BARE = {"cover", "close", "poster", "doc", "dash", "splitband", "essay"}
+
+# 产物进 PPT 时（pptx_export）怎么读这些标记——只认文本节点的桥接会把数字卡、
+# 要点卡整个漏掉（它们不是 p / li）。PPTX_DECO 是版面装饰：不进幻灯片。
+# PPTX_ITEM 是「一张卡」：卡里的几段并成一行，读起来还是一张卡。
+PPTX_DECO = frozenset({"no", "n", "av", "sk", "win-bar", "ui-side", "ui-tab", "xlab"})
+PPTX_ITEM = frozenset({"card", "step", "rrow", "point", "ti", "ui-kpi"})
 
 
 def _page_frame(index: int, total: int, pg: dict, spec: dict) -> tuple[str, str, str]:
@@ -1549,5 +1571,164 @@ def render_template(spec: dict) -> str:
             f"{bar}\n<script>{DECK_JS}</script>\n</body>\n</html>\n")
 
 
+# 用户产物专用（画廊不用）：导入素材的长文页、提示版
+# 滚动模式：官网这类长页面。画布不再是定尺舞台，页面从上到下排开；
+# 视口比画布窄时整体缩放（zoom 影响布局，不用另算高度）。
+# 长页模式：页面从上到下排开，窄视口整体缩放（scroll_js 按舞台宽度给画布设 zoom）。body 不能沿用
+# 上面的栅格——自动列会被 1280px 的画布撑开，舞台量到的永远是 1280，缩放就永不触发。
+SCROLL_CSS = """
+html,body{height:auto;overflow:auto}
+body{display:block}
+.stage{position:relative;overflow:visible}
+.canvas{position:relative;left:auto;top:auto;width:1280px;height:auto;margin:0 auto}
+.page{position:relative;height:760px;opacity:1;transform:none;pointer-events:auto}
+.fox-reveal{opacity:0;transform:translateY(14px)}
+.fox-reveal.fox-in{opacity:1;transform:none;
+  transition:opacity .6s cubic-bezier(.16,1,.3,1) var(--fox-stagger,0ms),
+              transform .6s cubic-bezier(.16,1,.3,1) var(--fox-stagger,0ms)}
+@media (prefers-reduced-motion: reduce){.fox-reveal{opacity:1;transform:none;transition:none}}
+@media print{.fox-reveal{opacity:1 !important;transform:none !important}}
+"""
+def scroll_js(step_ms: int, cap_ms: int) -> str:
+    """滚动模式的最小脚本：窄视口整体缩放；卡片滚进视口时按次序显形。
+
+    类名沿用 .fox-reveal / .fox-in：导出前 exporting._settle_ambient 就是按这两个类名
+    把没显形的元素直接定到终态的。reduced-motion 或没有 IntersectionObserver 时全部直接呈现；
+    另有 1.8 秒兜底——内容永远不可见比少一段编排严重得多。
+    """
+    return (
+        "(function(){var s=document.getElementById('stage'),c=document.getElementById('canvas');"
+        "function fit(){if(s&&c){c.style.zoom=Math.min(1,s.clientWidth/1280)}}"
+        "fit();if(window.ResizeObserver&&s){new ResizeObserver(fit).observe(s)}"
+        "else{addEventListener('resize',fit)}"
+        "var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;"
+        "var cards=[].slice.call(document.querySelectorAll('.card'));"
+        "function showAll(){cards.forEach(function(el){el.classList.add('fox-in')})}"
+        "if(reduce||!('IntersectionObserver' in window)){showAll()}"
+        "else{var io=new IntersectionObserver(function(es){es.forEach(function(e){"
+        "if(!e.isIntersecting)return;var el=e.target;"
+        "el.style.setProperty('--fox-stagger',Math.min(__CAP__,(parseInt(el.dataset.foxIndex||'0',10))*__STEP__)+'ms');"
+        "el.classList.add('fox-in');io.unobserve(el)})},{threshold:.12});"
+        "cards.forEach(function(el,i){el.dataset.foxIndex=i%7;io.observe(el)});setTimeout(showAll,1800)}})();"
+    ).replace("__CAP__", str(cap_ms)).replace("__STEP__", str(step_ms))
+# 看板只有一行指标卡时，下面不让它空着：指标卡撑满剩余高度
+ARTIFACT_CSS = """
+.prose{display:grid;gap:14px;align-content:center;max-width:920px;min-width:0}
+.prose p{font-size:22px;line-height:1.75;text-wrap:pretty}
+.prose .hint{color:var(--t-muted);font-size:20px}
+.ghost{color:var(--t-muted)}
+.stats.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rows{display:grid;gap:11px;padding:4px 2px}
+.rows>div{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.rows>div:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--t-primary);flex:none}
+/* 版面骨架（页眉、页脚、页码水印、翻页栏）用 CSS 生成内容显示，不做文本节点：
+   PPT 导出和点选即改都只认文本节点，它们就只看得到正文。 */
+[data-fox-chrome]:empty::after{content:attr(data-fox-chrome);white-space:pre}
+/* 用户的要点常常只有一句标题、没有说明——画廊里的卡片是按「标题 + 两行说明 + 小图」设计的，
+   照搬会下半截空着。只剩标题的卡片把编号放大、内容居中。 */
+.tiles.terse>.tile{justify-content:center;gap:16px}
+.tiles.terse .tile .no{font-size:46px;line-height:1;letter-spacing:-.02em}
+.tiles.terse .tile h3{font-size:30px;line-height:1.25;margin-top:8px}
+/* 没有走势可画的数字不装走势图：数值放大、整卡居中 */
+.stats.plain .stat{justify-content:center;gap:14px}
+.stats.plain .stat .v{font-size:96px}
+.stats.plain .stat .l{font-size:19px}
+/* 入场动效（body.fx，只有用户产物有）：换到哪一页，哪一页的标题落纸、卡片依次显形。
+   backwards 而不是 both——放完就回到交互档，hover 的抬升不会被动画的终态压住。 */
+.fx .page.on .h1,.fx .page.on .disp,.fx .page.on .mega{animation:fx-ink var(--fx-ink,700ms) cubic-bezier(.16,1,.3,1) backwards}
+.fx .page.on .card,.fx .page.on .rrow{animation:fx-rise .55s cubic-bezier(.16,1,.3,1) backwards;
+  animation-delay:calc(var(--i,0) * var(--fx-step,55ms))}
+@keyframes fx-ink{from{opacity:0;transform:translateY(12px);filter:blur(5px)}}
+@keyframes fx-rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){.fx .page.on .card,.fx .page.on .rrow,.fx .page.on .h1,.fx .page.on .disp,.fx .page.on .mega{animation:none}}
+/* 导入素材的长文：居中的一块浅底版心 */
+.fill:has(>.prose){justify-items:center}
+.dash-main:has(.panels:empty){grid-template-rows:auto minmax(0,1fr)}
+.dash-main:has(.panels:empty) .kpis{grid-row:2;align-content:center}
+.dash-main:has(.panels:empty) .kpi{padding:34px 28px}
+/* 只有一两条的行卡清单居中排，不拉伸成一张巨卡 */
+.rowlist.few{align-content:center;grid-auto-rows:min-content}
+.rowlist.few>.rrow{min-height:104px}
+.dash-main:has(.panels:empty) .kpi b{font-size:48px}
+/* 用户产物里没有「导出」「v1.0」这类缺省的界面字：空的不画 */
+.dash-top .tools .btn:empty,.doc-ver .pill:empty{display:none}
+/* 指标卡不是四张时按张数分列 */
+.kpis.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 架构分层：用户给了几层就画几层 */
+.layers .layer span:empty{display:none}
+.prose{width:100%;padding:44px 52px;border-radius:18px;background:color-mix(in srgb,var(--t-text) 4.5%,transparent)}
+.prose.short p{font-size:30px;line-height:1.6}
+"""
+
+
+def render_artifact(pages: list[dict], th: dict, *, title: str, brand: str = "", doc: str = "",
+                    generator: str = "htmlninefox-kit", mode: str = "deck",
+                    motion: dict | None = None) -> str:
+    """用画廊设计系统渲染用户的产物。和画廊用同一套样式、同一份脚本，所以「看中哪页」
+    在产物里就是那一页的样子。
+
+    pages = [{id, layout, label, deep, bg, c, tag}]。c 里的文字必须已经转义——渲染器
+    不认识任何一句内置文案，页面上有的每个字都是用户的。
+
+    和 render_template 只差三处，都是为了让下游照常工作：section 带 slide 类（PPT 导出
+    与点选即改按它切页）、翻页栏带 hud 类（导出时整条藏掉）、页眉页脚与页码是版面骨架
+    （data-fox-chrome，不是文本节点）。
+
+    mode="deck"（默认）是定尺舞台 + 翻页，单页时不出翻页栏；mode="scroll" 是长页面：
+    页面从上到下排开，窄视口整体缩放，没有翻页。
+    """
+    total = len(pages)
+    # 动效人格（_tokens.motion_params_for，v0.9.1 风格轴）：标题落纸时长、卡片显形的间隔与上限
+    motion = motion or {}
+    ink_ms = max(600, min(1200, int(motion.get("ink_ms", 700))))
+    step_ms = max(20, min(90, int(motion.get("reveal_step_ms", 60))))
+    cap_ms = max(120, min(480, int(motion.get("reveal_cap_ms", 360))))
+    out = []
+    for i, pg in enumerate(pages, 1):
+        layout = pg["layout"]
+        inner = LAYOUTS[layout]({"brand": brand, **pg.get("c", {})})
+        cls = "page slide" + (" deep" if pg.get("deep") else "")
+        bg = pg.get("bg", "").replace("{n}", f"{i:02d}")
+        if layout in BARE:
+            fg = f'<div class="fg bare">{inner}</div>'
+        else:
+            label = pg.get("label") or ""
+            number = f"{i:02d}{' · ' + label if label else ''}"
+            left = title if brand and title.startswith(brand) else (f"{brand} · {title}" if brand else title)
+            head = (f'<div class="head"><div class="eyebrow" data-fox-chrome="{esc(number)}" aria-label="{esc(number)}"></div>'
+                    f'<div class="head-r"><span data-fox-chrome="{esc(brand)}"></span>'
+                    f'<span data-fox-chrome="{esc(doc)}"></span></div></div>')
+            foot = (f'<div class="foot"><span data-fox-chrome="{esc(left)}"></span>'
+                    f'<span data-fox-chrome="{esc(pg.get("tag") or "")}"></span></div>')
+            fg = f'<div class="fg">{head}<div class="lay">{inner}</div>{foot}</div>'
+        out.append(f'<section class="{cls}" data-page="{esc(pg["id"])}" data-layout="{layout}" '
+                   f'data-block="{esc(pg["id"])}" aria-hidden="{"false" if i == 1 else "true"}">{bg}{fg}</section>')
+    bar = ""
+    script = DECK_JS
+    if mode == "scroll":
+        script = scroll_js(step_ms, cap_ms)
+    elif total > 1:
+        bar = (f'<nav class="nav deckbar hud" aria-label="翻页"><span class="brand" data-fox-chrome="{esc(brand)}"></span>'
+               f'<span class="counter" data-fox-chrome="01 / {total:02d}"></span>'
+               f'<span class="pager"><button type="button" id="prev" data-prev data-fox-chrome="←" aria-label="上一页"></button>'
+               f'<button type="button" id="next" data-next data-fox-chrome="→" aria-label="下一页"></button></span></nav>')
+    shell = SCROLL_CSS if mode == "scroll" else ""
+    return ("<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            f"<meta name=\"generator\" content=\"{esc(generator)}\">\n"
+            f"<meta name=\"htmlninefox-kit\" content=\"{KIT_VERSION}\">\n"
+            f"<meta name=\"htmlninefox-mode\" content=\"{esc(mode)}\">\n"
+            f"<meta name=\"htmlninefox-motion\" content=\"ink={ink_ms};step={step_ms};cap={cap_ms}\">\n"
+            f"<meta name=\"htmlninefox-pages\" content=\"{esc(','.join(pg['id'] for pg in pages))}\">\n"
+            f"<title>{esc(title)}</title>\n"
+            f"<style>{theme_css(th)}\n{SHELL_CSS}\n{shell}\n{TYPE_CSS}\n{COMP_CSS}\n{LAYOUT_CSS}\n{ARTIFACT_CSS}</style>\n"
+            f"<style>:root{{--fx-ink:{ink_ms}ms;--fx-step:{step_ms}ms}}</style>\n</head>\n"
+            f"<body class=\"fx\">\n<main class=\"stage\" id=\"stage\"><div class=\"canvas\" id=\"canvas\">{''.join(out)}</div></main>\n"
+            f"{bar}\n<script>{script}</script>\n</body>\n</html>\n")
+
+
 KIT_VERSION = 1
-__all__ = ["CANVAS_H", "CANVAS_W", "KIT_VERSION", "LAYOUTS", "Path", "esc", "render_template", "theme"]
+__all__ = ["CANVAS_H", "CANVAS_W", "KIT_VERSION", "LAYOUTS", "Path", "esc", "render_artifact",
+           "render_template", "theme"]

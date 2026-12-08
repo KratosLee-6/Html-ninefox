@@ -324,8 +324,8 @@ def test_ui_deck_export_writes_a_real_pptx_archive(workbench_server) -> None:
     """
     with workbench_server as server, sync_playwright() as playwright:
         work = pipeline.run_expert(
-            "做一个用于导出演示的发布会 PPT", intent_override="deck",
-            output=str(server.output_root), quiet_llm=True)["work"]
+            "做一个用于导出演示的发布会 PPT，316 不锈钢内胆，12 小时保温，售价 199 元，30 天待机",
+            intent_override="deck", output=str(server.output_root), quiet_llm=True)["work"]
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport=VIEWPORT)
         errors = _open_workbench(page, server.base_url)

@@ -31,36 +31,111 @@ from .generators import _tokens
 STATE_FILE = ".foxstate.json"
 PREVIEW_INTENTS = {"landing", "dashboard", "deck", "poster", "archdoc", "doc"}
 
+# 模板预览用的演示内容：说的是 Html九尾狐 自己的真实情况（张数由 tests/test_preview_brief.py
+# 对着画廊清单核对），不是一款虚构产品。以前预览是把整份词汇表硬出一遍，页面里大半是
+# 写死的 SaaS 文案；现在预览和用户产物走同一条路——自动模式，有内容的页才出。
 _PREVIEW_BRIEF = {
-    "brief": {
-        "goal": {
-            "type": "product-preview",
-            "audience": "创作者与产品团队",
-            "job_to_be_done": "快速判断页面骨架与视觉风格是否适合当前需求",
-            "success_metric": "无需生成即可看懂版式与风格",
-        },
-        "content": {
-            "brand": "Html九尾狐",
-            "headline": "把想法变成可交付的页面",
-            "subheadline": "从需求、版式到真实 HTML 预览，在一个工作台完成。",
-            "core_message": "可视化编排 · 真实预览 · 持续迭代",
-            "must_have": ["真实 HTML", "可视化工作流", "反馈迭代"],
-            "cta": "开始创作",
-        },
-        "style": {"tone": "minimal", "reference": []},
-        "constraints": {"forbidden": [], "technical": ["responsive", "single-file-html"]},
+ "brief": {
+  "goal": {
+   "type": "product-preview",
+   "audience": "创作者与产品团队",
+   "job_to_be_done": "快速判断页面骨架与视觉风格是否适合当前需求",
+   "success_metric": "无需生成即可看懂版式与风格"
+  },
+  "content": {
+   "brand": "Html九尾狐",
+   "headline": "把想法变成可交付的页面",
+   "subheadline": "选模板、拖单页、写下需求，生成的就是所选页面的版式。",
+   "core_message": "所选即所得 · 单文件 HTML · 离线可用",
+   "must_have": [
+    "19 张模板",
+    "70 页页面可单页取用",
+    "23 种版式",
+    "6 类内容",
+    "单文件 HTML",
+    "离线可用"
+   ],
+   "cta": "开始创作",
+   "problem": "每次面对不同的客户，都要重新设计、调整、改版。",
+   "demo": "在工作台里拖入一张模板，或者只取其中几页。写下需求，生成出来的页面用的就是所选页面的版式、配色和装饰，文字全是你自己的。",
+   "roadmap": "v0.9.8 模板市场\nv0.9.10 画廊设计系统\nv1.0 方案库",
+   "faq": "需要联网吗？不需要。没有模型也能用，规则引擎离线完成拆解和生成。\n能导出什么？逐页图、长图、PDF，发布会和文档还能导成可编辑的 PPT 与 Word。",
+   "summary": "面对不同客户时，快速调出自己的产品介绍方案：看中哪页、哪个字体、哪个内容，就按需求组装并产出高质量 HTML。",
+   "body": "版式来自画廊：每一页的版式、深色与背景装饰都记在配方里，生成时按所选页面取用。文字只来自用户：需求原文、导入的素材，没有内容的部分不会用别人的文案来填。",
+   "conclusion": "下一步：把常用的客户方案存进方案库，按客户快速取用。",
+   "layers": [
+    {
+     "name": "工作台",
+     "note": "拖入模板、单页、配色与字体"
     }
+   ],
+   "decisions": [
+    {
+     "title": "为什么文字只来自用户",
+     "text": "用别人的文案填出来的成品看上去像做完了，实际每一句都要重写。"
+    }
+   ],
+   "table": {
+    "headers": [
+     "导出",
+     "用途"
+    ],
+    "rows": [
+     [
+      "逐页图 / 长图",
+      "发图文、做汇报配图"
+     ],
+     [
+      "PDF",
+      "打印与传阅"
+     ],
+     [
+      "PPT / Word",
+      "继续编辑"
+     ]
+    ]
+   },
+   "activity": "模板库：19 张模板，可整张取用\n页面库：70 页，可单页加入",
+   "columns": [
+    {
+     "title": "取模板",
+     "cards": [
+      {
+       "text": "整张模板进工作台"
+      }
+     ]
+    },
+    {
+     "title": "取单页",
+     "cards": [
+      {
+       "text": "只取看中的那一页"
+      }
+     ]
+    },
+    {
+     "title": "写需求",
+     "cards": [
+      {
+       "text": "一句话，或者导入素材"
+      }
+     ]
+    }
+   ]
+  },
+  "style": {
+   "tone": "minimal",
+   "reference": []
+  },
+  "constraints": {
+   "forbidden": [],
+   "technical": [
+    "responsive",
+    "single-file-html"
+   ]
+  }
+ }
 }
-
-_PREVIEW_BLOCKS = {
-    "landing": ["nav", "hero", "features", "showcase", "pricing", "faq", "cta_footer"],
-    "dashboard": ["topbar", "kpi_row", "charts", "table", "activity"],
-    "deck": ["cover", "problem", "solution", "demo", "metrics", "roadmap", "ending"],
-    "poster": ["headline", "key_info", "details", "action_bar"],
-    "archdoc": ["title", "layer_diagram", "flow", "component_table", "decisions"],
-    "doc": ["title", "summary", "sections", "key_points", "table", "conclusion"],
-}
-
 
 
 def _brief_to_md(brief_payload: dict) -> str:
@@ -107,6 +182,25 @@ def _apply_caller_copy(brief_result: dict[str, Any], copy: dict[str, Any] | None
         # 空字符串只对 brand 有意义（"没有品牌"），其他键空白一律忽略。
         if value.strip() or key == "brand":
             content[key] = value.strip()
+    # 工作台区块节点上写的字：{页 id: 这一页的话}。落在 brief 里，重渲染不会丢
+    pages = copy.get("pages")
+    if isinstance(pages, dict):
+        merged = content.setdefault("pages", {})
+        for page_id, text in pages.items():
+            if isinstance(text, str) and text.strip():
+                merged[str(page_id)] = text.strip()
+
+
+def _page_hints(composition: dict[str, Any] | None) -> dict[str, Any] | None:
+    """用户在工作台里选了哪张模板、哪几页：告诉简报模型，它才知道该按页写哪些内容。"""
+    composition = composition or {}
+    pages = [str(block) for block in composition.get("blocks") or [] if isinstance(block, str)]
+    hints: dict[str, Any] = {}
+    if composition.get("gallery_id"):
+        hints["所选模板"] = str(composition["gallery_id"])
+    if pages:
+        hints["所选页面"] = pages
+    return hints or None
 
 
 def _apply_memory_context(brief_result: dict[str, Any], memory_context: dict[str, Any] | None) -> None:
@@ -247,7 +341,8 @@ def _run_expert_into(work: Path, project_name: str, ts: str, prompt: str, skill:
             "intent_override": intent_override,
             "project_memory": bool((memory_context or {}).get("applied")),
         })
-        brief_result = brief_expert.BriefExpert().execute({"prompt": prompt, "allow_llm": not quiet_llm})
+        brief_result = brief_expert.BriefExpert().execute({
+            "prompt": prompt, "allow_llm": not quiet_llm, "context_hints": _page_hints(composition)})
         _apply_caller_copy(brief_result, (composition or {}).get("content"))
         _apply_memory_context(brief_result, memory_context)
         intent = intent_override or brief_result.get("intent", "landing")
@@ -330,10 +425,12 @@ def _run_expert_into(work: Path, project_name: str, ts: str, prompt: str, skill:
             {"brief": brief_result, "style": {"preset": preset}, "assets": assets_result,
              "route": route})
         html = gen_result["html"]
+        page_report = gen_result.get("report") or {}
         tracker.complete("generate", {
             "generator": gen_result.get("generator"),
             "skill_used": gen_result.get("skill_used"),
             "html_bytes": len(html.encode("utf-8")),
+            **({"pages": page_report} if page_report else {}),
         }, model=gen_result.get("generator"), fallback_used=gen_result.get("fallback_used", False))
 
         active_stage = "verify"
@@ -369,6 +466,8 @@ def _run_expert_into(work: Path, project_name: str, ts: str, prompt: str, skill:
             "verification": verification,
             "recipe_run": tracker.snapshot(),
             "memory_applied": memory_context or {"enabled": False, "applied": [], "covered": []},
+            # 页面报告单独存一份：下次重渲染、审核台解释「为什么只有两页」都看它
+            "page_report": page_report,
         }
         revisions.atomic_write(work / STATE_FILE, json.dumps(state, ensure_ascii=False, indent=2))
         tracker.complete("deliver", {
@@ -406,6 +505,7 @@ def _run_expert_into(work: Path, project_name: str, ts: str, prompt: str, skill:
         "html_bytes": len(html.encode("utf-8")),
         "verification": verification,
         "recipe_run": run,
+        "page_report": page_report,
         "memory_applied": memory_context or {"enabled": False, "applied": [], "covered": []},
     }
 
@@ -687,5 +787,5 @@ def render_template_preview(intent: str, template_id: str | None = None) -> str:
     else:
         base = _tokens.get_preset(preset_id)
         preset = {**base, "tokens": dict(base["tokens"])}
-    assets = {"blocks": _PREVIEW_BLOCKS[intent]}
-    return generators.render(intent, _PREVIEW_BRIEF, preset, assets)
+    return generators.render(intent, _PREVIEW_BRIEF, preset,
+                             {"composition": {"blocks": [], "selection_mode": "automatic"}})

@@ -136,7 +136,10 @@ def _seed_candidates(root: Path) -> tuple[dict[str, dict], set[str]]:
 
 def _make_deck(root: Path) -> Path:
     return pipeline.run_expert(
-        "做一个 AI 产品发布会 PPT，像素花园风格", intent_override="deck",
+        "做一个 AI 产品发布会 PPT，像素花园风格，本地运行，支持导出 PDF，平均响应 120ms，覆盖 6 类内容",
+        intent_override="deck",
+        composition={"blocks": ["cover", "problem", "solution", "demo", "metrics", "ending"],
+                     "selection_mode": "custom"},
         output=str(root), quiet_llm=True)["work"]
 
 

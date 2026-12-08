@@ -65,14 +65,32 @@ def _edit(workbench, name: str, body: dict, expected: int = 200) -> dict:
 
 
 def test_text_nodes_list_landing_texts(workbench):
+    """落地页自 v0.9.10 起也是设计系统的定尺页面（section.slide）：节点按页归类，不再是孤儿。"""
     name = _make(workbench, "做一个智能水杯的落地页：三档控温，续航两周", "landing")
     listing = _text_nodes(workbench, name)
-    assert listing["nodes"], "landing 必须能枚举出可见文本（include_orphans 生效）"
-    assert all(item["slide"] == -1 for item in listing["nodes"]), \
-        "无 slide 分区的产物，节点应归入孤儿区（slide=-1）"
+    assert listing["nodes"], "landing 必须能枚举出可见文本"
+    assert all(item["slide"] >= 0 for item in listing["nodes"]), \
+        "落地页的每一页都是 slide 分区，节点应按页归类（slide ≥ 0）"
     assert listing["revision"] == 0
     texts = " ".join(item["text"] for item in listing["nodes"])
     assert "智能水杯" in texts, f"枚举应覆盖标题文案：{texts[:120]}"
+    # 按页归类：节点按文档顺序排，页码只增不减
+    slides = [item["slide"] for item in listing["nodes"]]
+    assert slides == sorted(slides), f"节点没有按页归类：{slides}"
+    assert slides[0] == 0 and slides[-1] >= 2, f"三页落地页的节点应跨到最后一页：{slides}"
+
+
+def test_text_nodes_put_a_page_without_slides_in_the_orphan_group(workbench):
+    """没有分页结构的手写页面（老项目、用户自己改过的单页）：节点归入孤儿区（slide=-1）。
+    include_orphans 开的这条路要一直通着，不然这类产物点选即改直接报「文本不一致」。"""
+    name = _make(workbench, "做一个智能水杯的落地页", "landing")
+    (workbench.output_root / name / "output.html").write_text(
+        "<!doctype html><html><body><main><h1>手写的单页</h1><p>没有分页结构。</p></main></body></html>",
+        encoding="utf-8")
+    listing = _text_nodes(workbench, name)
+    assert [item["text"] for item in listing["nodes"]] == ["手写的单页", "没有分页结构。"]
+    assert all(item["slide"] == -1 for item in listing["nodes"]), \
+        "没有 slide 分区的产物，节点应归入孤儿区（slide=-1）"
 
 
 def test_text_edit_roundtrip_creates_revision(workbench):
@@ -230,6 +248,8 @@ def test_click_to_edit_ui_roundtrip(workbench):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(workbench.base_url + "/")
         page.wait_for_function("typeof window.FoxActions === 'object'")
+        # 首屏要等几趟网络才落定（allowNodeEnter 在初始化末尾才置位），落定前加的节点会被初始化挤掉选中
+        page.wait_for_function("typeof allowNodeEnter !== 'undefined' && allowNodeEnter === true")
         node_id = page.evaluate(
             """([name, intent]) => {
               const node = addNode('file', 120, 120, {

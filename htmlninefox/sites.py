@@ -63,15 +63,25 @@ def is_site_brief(prompt: str) -> bool:
 
 
 def _page_brief(base_brief: dict, spec: dict) -> dict:
-    """brief 的角色切片：换标题、砍块，content 其他字段原样保留。"""
+    """brief 的角色切片：换标题，content 其他字段原样保留。
+
+    标题后缀以前写在外层——生成器读的是 brief["brief"]["content"]"，所以「产品详情」四个字
+    从来没上过页面。品牌没有就是没有，不补占位符。「关于我们」有专门的内容（brief 里写了，
+    或导入的素材里有这一节）就带进摘要。"""
     brief = json.loads(json.dumps(base_brief, ensure_ascii=False))
-    content = brief.setdefault("content", {})
-    brand = str(content.get("brand") or "Your Product")
-    base_headline = str(content.get("headline") or brand)
+    payload = brief["brief"] if isinstance(brief.get("brief"), dict) else brief
+    content = payload.setdefault("content", {})
+    base_headline = str(content.get("headline") or "")
     suffix = spec.get("title_suffix") or ""
-    content["headline"] = f"{base_headline}{suffix}" if suffix else base_headline
-    if spec.get("blocks"):
-        content["blocks"] = list(spec["blocks"])
+    if base_headline:
+        content["headline"] = f"{base_headline}{suffix}" if suffix else base_headline
+    about = str(content.get("about") or content.get("company") or "").strip()
+    if not about:
+        sections = [b for b in (content.get("sections") or []) if isinstance(b, dict)]
+        about = "\n".join(str(s.get("content") or "") for s in sections
+                          if any(k in str(s.get("heading") or "") for k in ("关于", "公司", "团队")))
+    if about and spec.get("slug") == "about":
+        content["summary"] = about.split("\n")[0][:120]
     return brief
 
 
@@ -117,7 +127,11 @@ def build_site(work: Path, *, intent_hint: str | None = None) -> Dict[str, Any]:
     preset = state.get("preset") or {}
     assets = state.get("assets") or {}
     main_intent = state.get("intent") or intent_hint or "landing"
-    brand = str((brief.get("content") or {}).get("brand") or "Your Product")
+    payload = brief.get("brief") if isinstance(brief, dict) and isinstance(brief.get("brief"), dict) else brief
+    brand = str((payload.get("content") or {}).get("brand") or "")
+    # 子页按自动模式出：有内容的页才出。主请求里选的页是给首页的，不该把子页也顶成「待补充」
+    composition = dict((assets.get("composition") or {})) if isinstance(assets, dict) else {}
+    composition.update({"blocks": [], "selection_mode": "automatic"})
 
     plan = default_site_plan(intent=main_intent)
     site_dir = work / SITE_DIR
@@ -133,8 +147,9 @@ def build_site(work: Path, *, intent_hint: str | None = None) -> Dict[str, Any]:
             html = (work / "output.html").read_text(encoding="utf-8")
         else:
             page_brief = _page_brief(brief, spec)
-            html = generators.render(spec["intent"], page_brief,
-                                     {"preset": dict(preset)}, dict(assets))
+            html = generators.render(spec["intent"], page_brief, {"preset": dict(preset)},
+                                     {**assets, "composition": composition})
+        # 导航只列真正写出来的页面
         html = inject_nav(html, plan["pages"], slug, brand=brand)
         out = site_dir / f"{slug}.html"
         out.write_text(html, encoding="utf-8")

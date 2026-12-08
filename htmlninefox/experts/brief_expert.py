@@ -30,6 +30,18 @@ goal（目标）、context（场景）、content（内容）、style（风格）
 3. constraints.forbidden 至少 2 条（禁忌往往比期望更重要）
 4. 输出必须是合法 JSON，不要任何 markdown 代码块标记
 5. 不要复述用户原话，要做"翻译"和"补全"
+6. content 里的话会原样印在用户对外的成品上：事实（卖点、数字、价格、时间、地点、功能）只能来自
+   用户需求原文，用户没给的不要编，留空并写进 missing_fields。你可以组织、精简、润色用户说过的话，
+   不能替用户承诺他没说过的东西。content.brand 没给就写空字符串，不要写占位符。
+7. 需求里有现成的事实时，可以按角色放进这些字段，生成器会各取所需：
+   problem（要解决的问题）、demo（产品怎么工作）、roadmap（路线，一行一个）、faq（问答，一行一问一答）、
+   summary / body / conclusion（文档的摘要 / 正文 / 结论）、plans（定价方案：[{name, price, unit, items}]）、
+   table（{headers, rows}）、layers（架构分层：[{name, note}]）、flow（流程：[名称]）、
+   decisions（决策：[{title, text}]）、charts（图表：[{title, values: [数], labels: [名]}]）、quote（一句话口号）。
+   只填需求里确实有的。
+8. 补充上下文里有「所选页面」时，说明用户已经挑好了要哪几页。需求里有对应内容的，按页写进
+   content.pages，键是页面 id，例如 {"pages": {"howto": "这一页的话", "reference": "另一页的话"}}；
+   同一类内容选了两页（比如两页正文）尤其要分开写，别让两页印同一句话。同样只能用需求里确实有的内容。
 """
 
 
@@ -37,7 +49,8 @@ class BriefExpert(BaseExpert):
     name = "brief_expert"
 
     def execute(self, input: Dict[str, Any]) -> Dict[str, Any]:
-        prompt: str = (input.get("prompt") or "").strip()
+        # 老版本工作台会把示例文案（虚构产品的定价、指标）拼在需求后面：先剔掉，再给模型看
+        prompt: str = rules.strip_sample_copy(input.get("prompt") or "")
         context_hints: Optional[Dict[str, Any]] = input.get("context_hints")
         existing_brief: Optional[Dict[str, Any]] = input.get("existing_brief")
 
