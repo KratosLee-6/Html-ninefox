@@ -47,6 +47,10 @@
 > 全部修复后最终全量回归 1158 passed / 4 skipped，`scripts/verify_mainline.py` 15/15 PASS，
 > `e2e_verify.py` 22/22，`build_gallery.py --check` 一致。读屏器审计 / 间距 burn-down / rc 收口与正式发版未完成；
 > 迭代记录与未决项见 [ITERATION-v0.9.12-WIP.md](ITERATION-v0.9.12-WIP.md)。
+>
+> **内容线（不占版本号）**：小红书图文生产重新纳入收口清单——见 [XHS-CONTENT-LINE.md](XHS-CONTENT-LINE.md)。
+> 2026-12-22 已出「方案库一键复用」8 卡草稿（成稿待发）；「小红书图文」是否做进产品（新意图 / 3:4 导出 /
+> 联盟接入）是 v0.9.13+ 候选，未进当前 DoD。
 
 ## 三、挂账清偿表（v1.0 前必须归零或签字保留）
 
