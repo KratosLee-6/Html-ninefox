@@ -33,6 +33,7 @@ from ..application import (
     RestoreError, RestoreRequest, StudioApplication, StudioDependencies,
 )
 from ..user_gallery import UserGalleryError, UserGalleryStore
+from ..playbooks import PlaybookError, PlaybookStore, resolve_apply as resolve_playbook_apply
 from .diagnostics import create_diagnostic_bundle
 from .inputs import InputError, InputStore
 from .jobs import get_job_manager
@@ -59,6 +60,7 @@ STATIC_FILES = {
     "/fox-core.js": ("fox-core.js", "application/javascript; charset=utf-8", "no-cache"),
     "/interaction-system.js": ("interaction-system.js", "application/javascript; charset=utf-8", "no-cache"),
     "/lifecycle-projects.js": ("lifecycle-projects.js", "application/javascript; charset=utf-8", "no-cache"),
+    "/lifecycle-playbooks.js": ("lifecycle-playbooks.js", "application/javascript; charset=utf-8", "no-cache"),
     "/lifecycle-generation.js": ("lifecycle-generation.js", "application/javascript; charset=utf-8", "no-cache"),
     "/lifecycle-revisions.js": ("lifecycle-revisions.js", "application/javascript; charset=utf-8", "no-cache"),
     "/lifecycle-exports.js": ("lifecycle-exports.js", "application/javascript; charset=utf-8", "no-cache"),
@@ -95,6 +97,7 @@ APP_CAPABILITIES = {
         "export_center", "export_pdf", "export_png",
         "recipe_run", "recipe_partial_rerun", "project_memory", "adoption_signal",
         "revision_diff", "revision_history", "revision_labels", "revision_restore",
+        "playbooks", "playbook_capture", "playbook_apply",
     ],
     "schemas": {"canvas": 1},
     "offline": {"workspace": True, "generation": False},
@@ -159,6 +162,12 @@ _PARAPHRASE_REWRITER = _paraphrase.make_llm_rewriter(llm.router)
 _SERVER_PORT = 8620   # lan-preview 用：工作台实际监听端口（serve 时写入）
 
 
+class WorkbenchHTTPServer(ThreadingHTTPServer):
+    """本地工作台服务：浏览器打开首页会并发拉几十个静态资源，默认监听队列 5 偏浅。"""
+    request_queue_size = 128
+    daemon_threads = True
+
+
 def serve(host: str = "127.0.0.1", port: int = 8620, output: str | None = None) -> None:
     global _OUTPUT_ROOT, _SERVER_PORT
     if output:
@@ -167,7 +176,7 @@ def serve(host: str = "127.0.0.1", port: int = 8620, output: str | None = None) 
     _SERVER_PORT = port
 
     console = _console()
-    server = ThreadingHTTPServer((host, port), _Handler)
+    server = WorkbenchHTTPServer((host, port), _Handler)
     console.print(f"[bold cyan]🦊 Html九尾狐 工作台[/bold cyan] v{__version__}")
     console.print(f"  地址: [cyan underline]http://{host}:{port}[/cyan underline]")
     console.print(f"  产物: [dim]{_OUTPUT_ROOT}[/dim]   Ctrl+C 退出")
@@ -211,6 +220,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _user_gallery(self) -> UserGalleryStore:
         return UserGalleryStore(_OUTPUT_ROOT / ".library" / "gallery")
+
+    def _playbooks(self) -> PlaybookStore:
+        return PlaybookStore(_OUTPUT_ROOT / ".library" / "playbooks")
 
     def _intake_service(self) -> IntakeService:
         # P1-7：intake 编排收敛到 IntakeService，handler 只剩解析与错误映射。
@@ -718,6 +730,15 @@ class _Handler(BaseHTTPRequestHandler):
             return self._json({"items": pipeline.list_templates()})
         if path == "/api/gallery":
             return self._json({"items": template_gallery.list_gallery(self._user_gallery().root)})
+        if path == "/api/playbooks":
+            return self._json({"ok": True, "items": self._playbooks().list()})
+        if path.startswith("/api/playbooks/") and "/" not in path[len("/api/playbooks/"):]:
+            playbook_id = path[len("/api/playbooks/"):]
+            try:
+                item = self._playbooks().get(playbook_id)
+            except PlaybookError as error:
+                raise StoreError(error.code, error.message, error.status) from error
+            return self._json({"ok": True, "item": item})
         if path == "/api/intake/motion":
             return self._json({"ok": True, "motions": self._intake_motion().list()})
         if path == "/api/intake/stats":
@@ -953,6 +974,30 @@ class _Handler(BaseHTTPRequestHandler):
             except UserGalleryError as exc:
                 raise StoreError("gallery_import_invalid", str(exc), 400) from exc
             return self._json({"ok": True, "item": item}, 201)
+        if path == "/api/playbooks":
+            project_name = body.get("project") or body.get("project_name")
+            try:
+                if project_name:
+                    project = self._store().resolve_project(str(project_name))
+                    item = self._playbooks().capture(
+                        project, name=body.get("name") or None,
+                        description=body.get("description") or "",
+                        tags=body.get("tags") or [],
+                    )
+                else:
+                    item = self._playbooks().create(body)
+            except PlaybookError as error:
+                raise StoreError(error.code, error.message, error.status) from error
+            return self._json({"ok": True, "item": item}, 201)
+        if path.startswith("/api/playbooks/") and path.endswith("/apply"):
+            playbook_id = path[len("/api/playbooks/"):-len("/apply")]
+            try:
+                self._playbooks().get(playbook_id)
+            except PlaybookError as error:
+                raise StoreError(error.code, error.message, error.status) from error
+            payload = dict(body)
+            payload["playbook_id"] = playbook_id
+            return self._json(self._generation_result(payload))
         if path == "/api/settings/ai/test":
             if not self._activate_ai():
                 raise StoreError("ai_not_configured", "请先启用并保存 AI 模型配置", 400)
@@ -1177,6 +1222,15 @@ class _Handler(BaseHTTPRequestHandler):
         raise StoreError("not_found", "接口不存在", 404)
 
     def _patch(self, path: str, body: dict):
+        if path.startswith("/api/playbooks/"):
+            playbook_id = path[len("/api/playbooks/"):]
+            if not playbook_id or "/" in playbook_id:
+                raise StoreError("playbook_not_found", "方案不存在", 404)
+            try:
+                item = self._playbooks().update(playbook_id, body)
+            except PlaybookError as error:
+                raise StoreError(error.code, error.message, error.status) from error
+            return self._json({"ok": True, "item": item})
         if path.startswith("/api/projects/") and path.endswith("/revision-label"):
             name = path[len("/api/projects/"):-len("/revision-label")]
             return self._json(self._store().name_revision(name, body.get("revision"), body.get("label")))
@@ -1196,6 +1250,13 @@ class _Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/projects/"):
             name = path[len("/api/projects/"):]
             return self._json({"ok": True, **self._store().delete_project(name)})
+        if path.startswith("/api/playbooks/"):
+            playbook_id = path[len("/api/playbooks/"):]
+            try:
+                self._playbooks().delete(playbook_id)
+            except PlaybookError as error:
+                raise StoreError(error.code, error.message, error.status) from error
+            return self._json({"ok": True, "deleted": playbook_id})
         if path.startswith("/api/gallery/"):
             item_id = path[len("/api/gallery/"):]
             if not self._user_gallery().delete(item_id):
@@ -1213,9 +1274,19 @@ class _Handler(BaseHTTPRequestHandler):
         except GenerationError as error:
             raise self._generation_store_error(error) from error
         staging_root = _OUTPUT_ROOT / ".jobs-work" / uuid.uuid4().hex
+
+        def run_staged(report):
+            payload = self._staged_generation(request, staging_root, report)
+            if request.playbook_id:
+                try:
+                    self._playbooks().record_use(request.playbook_id)
+                except PlaybookError:
+                    pass
+            return payload
+
         job = self._jobs().submit(
             "generate",
-            lambda report: self._staged_generation(request, staging_root, report),
+            run_staged,
             with_reporter=True,
         )
         return self._json({"ok": True, "job": job}, 202)
@@ -1320,8 +1391,28 @@ class _Handler(BaseHTTPRequestHandler):
             _OUTPUT_ROOT, generation_root=generation_root or _OUTPUT_ROOT,
         ))
 
-    @staticmethod
-    def _generation_request(body: dict) -> GenerationRequest:
+    def _playbook_body(self, body: dict) -> dict:
+        """Resolve an optional playbook_id into concrete generation fields."""
+        playbook_id = body.get("playbook_id")
+        if not isinstance(playbook_id, str) or not playbook_id.strip():
+            return body
+        playbook_id = playbook_id.strip()
+        try:
+            playbook = self._playbooks().get(playbook_id)
+        except PlaybookError as error:
+            raise StoreError(error.code, error.message, error.status) from error
+        # 方案拥有的字段交给 resolve_apply 解算；其余请求级参数（附件、技能、AI 开关、
+        # 工作流以及以后新增的字段）一律原样保留——黑名单式透传，不是白名单。
+        owned = {"playbook_id", "prompt", "intent", "template", "gallery_id", "blocks",
+                 "primary", "font", "tone", "site", "site_enabled", "content",
+                 "selection_mode", "inherit_copy"}
+        merged = {key: value for key, value in body.items() if key not in owned}
+        merged.update(resolve_playbook_apply(playbook, body))
+        merged["playbook_id"] = playbook["id"]
+        return merged
+
+    def _generation_request(self, body: dict) -> GenerationRequest:
+        body = self._playbook_body(body)
         input_ids = body.get("inputs") if isinstance(body.get("inputs"), list) else []
         blocks = body.get("blocks") if isinstance(body.get("blocks"), list) else []
         return GenerationRequest(
@@ -1343,6 +1434,7 @@ class _Handler(BaseHTTPRequestHandler):
             ),
             selection_mode=body.get("selection_mode") or "custom",
             content=body.get("content") if isinstance(body.get("content"), dict) else {},
+            playbook_id=body.get("playbook_id") or None,
         )
 
     @staticmethod
@@ -1364,6 +1456,7 @@ class _Handler(BaseHTTPRequestHandler):
             "site": result.site,
             "site_preview_url": (f"/output/{result.work.name}/site/index.html"
                                  if result.site else None),
+            "playbook_id": result.playbook_id,
         }
 
     @staticmethod
@@ -1379,6 +1472,11 @@ class _Handler(BaseHTTPRequestHandler):
             )
         except GenerationError as error:
             raise self._generation_store_error(error) from error
+        if result.playbook_id:
+            try:
+                self._playbooks().record_use(result.playbook_id)
+            except PlaybookError:
+                pass
         return self._generation_payload(result)
 
     def _api_analyze(self, body: dict):

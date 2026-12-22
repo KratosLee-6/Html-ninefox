@@ -48,13 +48,14 @@ SCANNED = [
     "fox-core.js",
     "workbench-features.js", "canvas-productivity.js", "lifecycle-intake.js",
     "lifecycle-revisions.js", "lifecycle-generation.js", "lifecycle-exports.js",
-    "lifecycle-slides.js", "lifecycle-projects.js", "workbench-ui.js",
+    "lifecycle-slides.js", "lifecycle-projects.js", "lifecycle-playbooks.js", "workbench-ui.js",
     "interaction-system.js", "motion-system.js", "canvas-engine.js",
 ]
 
 LIFECYCLE = [
     "lifecycle-projects.js", "lifecycle-generation.js", "lifecycle-revisions.js",
     "lifecycle-exports.js", "lifecycle-intake.js", "lifecycle-slides.js",
+    "lifecycle-playbooks.js",
 ]
 
 # 在函数体内声明了局部 `state`（影子绑定）的文件。这类文件里的 state.<key>

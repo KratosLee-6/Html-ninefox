@@ -14,6 +14,11 @@
 - **Adoption Signal**：用户确认某个 Artifact 值得后续复用的明确行为。
 - **Memory Recommendation**：一次 Generation Request 中从 Project Memory 匹配出的建议及其解释。
 - **Explicit Requirement**：本次需求中用户明确提出的约束，优先级始终高于 Project Memory。
+- **Playbook（方案库条目）**：一套命名的、可跨 Project 复用的创作配方——内容类型、画廊模板/版式预设、
+  主色·字体·调性覆盖、所选页面与文案；保存在本地方案库。复用一个 Playbook 会生成新的 Project 与
+  Artifact（可带显式覆盖：新需求、新主色或新文案），不会修改原 Project 或其 Revision。
+  Playbook 不是模板，也不是 Project Memory：模板只描述版式，记忆只提示偏好，Playbook 是一整套
+  输入（含采集当时 brief 里由规则引擎或 LLM 补写的最终文案）。它不记录附件、技能与工作流剧本。
 
 ## 需要避免的混用
 
@@ -22,3 +27,5 @@
 - 不把 Workspace 与 Project 混用：Workspace 是 Project 内的视觉编排空间。
 - 不把 Recipe Run 与 Revision 混用：Recipe Run 描述执行过程，Revision 描述保存下来的历史结果。
 - 不把预览、HTML 文件或导出包分别当成独立领域结果；它们是 Artifact 的呈现或交付形式。
+- 不把 Playbook 称为“模板”或“记忆”：模板/预设是它的组成部分，记忆是偏好提示；Playbook 是可被显式
+  保存和复用的整套方案，复用产生新的 Project，而不是改写旧 Project。

@@ -168,6 +168,8 @@ class GenerationRequest:
     blocks: tuple[GenerationBlock, ...] = ()
     selection_mode: str = "custom"
     workflow: str | None = None
+    # 0.9.12 方案库：这次生成是从哪个 Playbook 复用的（只作来源记录；字段已由调用方解算进本请求）
+    playbook_id: str | None = None
     # 0.9.7 多页站点：True 时在项目 site/ 目录组装默认三页站点（首页/详情/关于），
     # 共享主产物的 brief/preset/assets——组装层，不重跑生成引擎
     site_enabled: bool = False
@@ -177,13 +179,21 @@ class GenerationRequest:
 
     def _memory_context(self) -> JsonObject:
         """Expose only explicit requirements understood by Project Memory."""
-        return {
+        context: JsonObject = {
             "intent": self.intent,
             "template": self.template,
             "primary": self.primary,
             "font": self.font,
             "gallery_id": self.gallery_id,
         }
+        # 0.9.12：调用方明确给的品牌/调性也是显式要求。以前只带结构字段不带品牌，
+        # 记忆档案里的品牌就会盖掉调用方（Word 审过的文案、Playbook 的文案）给的品牌。
+        brand = self.content.get("brand") if isinstance(self.content, dict) else None
+        if isinstance(brand, str) and brand.strip():
+            context["brand"] = brand.strip()
+        if isinstance(self.tone, str) and self.tone.strip():
+            context["tone"] = self.tone.strip()
+        return context
 
 
 @dataclass(frozen=True)
@@ -204,6 +214,8 @@ class GenerationResult:
     memory_applied: MemoryApplicationResult
     # 0.9.7：site_enabled 时为组装报告 {"pages": [...], "site_json": …, "bytes": …}
     site: JsonObject | None = None
+    # 0.9.12：来源方案 id（没有经过方案库时为 None）
+    playbook_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -476,6 +488,7 @@ class StudioApplication:
                     "inputs": input_items,
                     "selection_mode": request.selection_mode or "custom",
                     "workflow": request.workflow or None,
+                    "playbook_id": request.playbook_id or None,
                 },
                 memory_context=memory_applied,
                 progress_callback=progress_callback,
@@ -514,6 +527,7 @@ class StudioApplication:
                 result.get("memory_applied", memory_applied)
             ),
             site=site_report,
+            playbook_id=request.playbook_id or None,
         )
 
     def feedback(self, request: FeedbackRequest) -> FeedbackResult:

@@ -177,6 +177,15 @@ def _apply_caller_copy(brief_result: dict[str, Any], copy: dict[str, Any] | None
     payload = brief_result.setdefault("brief", {})
     content = payload.setdefault("content", {})
     for key, value in copy.items():
+        # pages 走下面的逐页合并（0.9.4 起的工作台区块文案通道），不能被整体覆盖。
+        if key == "pages" and isinstance(value, dict):
+            continue
+        # 0.9.12 Playbook：一整套方案要连列表/结构化文案（must_have、要点、表格）一起复用。
+        # 调用方明确给的这些值优先于规则引擎重写的结果，和字符串键同一条规则。
+        if isinstance(value, (list, dict)):
+            if value:
+                content[key] = value
+            continue
         if not isinstance(value, str):
             continue
         # 空字符串只对 brand 有意义（"没有品牌"），其他键空白一律忽略。
@@ -189,6 +198,10 @@ def _apply_caller_copy(brief_result: dict[str, Any], copy: dict[str, Any] | None
         for page_id, text in pages.items():
             if isinstance(text, str) and text.strip():
                 merged[str(page_id)] = text.strip()
+            elif isinstance(text, (list, dict)) and text:
+                # 0.9.12：页面内容也可以是结构化数据（图表序列、卡片清单、问答对）——
+                # 生成器的 Pool.structured() 读的就是它，复用时不能只留字符串页。
+                merged[str(page_id)] = text
 
 
 def _page_hints(composition: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -461,6 +474,12 @@ def _run_expert_into(work: Path, project_name: str, ts: str, prompt: str, skill:
             "assets": assets_result,
             "route": {key: value for key, value in route.items() if key != "output_path"},
             "composition": composition,
+            # 0.9.12：显式调用方选择（主色/字体/调性覆盖）落盘，存为方案与后续复用时
+            # 才能不靠猜——final preset 已被 OKLCH 校正，只有这里知道原始的覆盖意图。
+            "style_overrides": {
+                str(key): value for key, value in (style_overrides or {}).items()
+                if isinstance(value, str) and value.strip()
+            },
             "revision": 0,
             "created_at": ts,
             "verification": verification,

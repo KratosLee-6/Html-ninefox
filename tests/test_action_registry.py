@@ -42,7 +42,7 @@ SCANNED = [
     "fox-core.js",
     "workbench-features.js", "canvas-productivity.js", "lifecycle-intake.js",
     "lifecycle-revisions.js", "lifecycle-generation.js", "lifecycle-exports.js",
-    "lifecycle-slides.js", "lifecycle-projects.js", "workbench-ui.js",
+    "lifecycle-slides.js", "lifecycle-projects.js", "lifecycle-playbooks.js", "workbench-ui.js",
     "lifecycle-liveedit.js",
     "docx-desk.js",
     "interaction-system.js", "motion-system.js", "canvas-engine.js",
@@ -200,7 +200,7 @@ def test_registry_entries_point_at_real_fox_modules() -> None:
         "window.FoxProjects", "window.FoxGeneration", "window.FoxRevisions",
         "window.FoxExports", "window.FoxIntake", "window.FoxSlides",
         "window.FoxCanvasProductivity", "window.FoxDocx",
-        "window.FoxPhone", "window.FoxLiveEdit",
+        "window.FoxPhone", "window.FoxLiveEdit", "window.FoxPlaybooks",
     }
     offenders: list[str] = []
     for name, target in re.findall(

@@ -659,6 +659,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
           <button class="diagnostic-button" id="btn-diagnostic" type="button" data-action="createDiagnostic"><span class="ui-icon" data-icon="diagnostic" aria-hidden="true"></span>生成诊断包</button>
           <button class="classic-link" type="button" data-action="openClassic"><span class="ui-icon" data-icon="classic" aria-hidden="true"></span>经典表单模式</button>
           <button type="button" data-action="openIntake"><span class="ui-icon" data-icon="library" aria-hidden="true"></span>设计吸收</button>
+          <button type="button" data-action="openPlaybooks"><span class="ui-icon" data-icon="library" aria-hidden="true"></span>方案库</button>
         </div>
       </details>
     </div>
@@ -805,6 +806,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <p id="revision-hint">恢复会保留现有版本，同时恢复所选版本的内容与生成配置。</p>
       <div id="revision-summary" role="status" aria-live="polite"></div>
       <pre id="revision-code" tabindex="0" aria-label="HTML 源码差异"></pre>
+    </div>
+  </div>
+</div>
+
+<div class="preview-modal" id="playbook-modal" hidden role="dialog" aria-modal="true" aria-labelledby="playbook-title">
+  <div class="flow-dialog playbook-dialog"><div class="preview-bar"><strong id="playbook-title">方案库</strong><span>一套客户方案 · 一键复用 / 换肤</span><div class="sp"></div><button class="btn btn-ghost" id="playbook-close" data-action="closePlaybooks">关闭</button></div>
+    <div class="flow-body">
+      <div class="playbook-top">
+        <section class="flow-card">
+          <h3>从产物存为方案</h3>
+          <p class="settings-note">把做好的产物连同样式、页面和文案存下来；下次换客户，只改需求或主色。</p>
+          <div class="flow-field"><label for="playbook-source">来源产物</label><select id="playbook-source"></select></div>
+          <div class="playbook-save-grid">
+            <div class="flow-field"><label for="playbook-name">方案名称</label><input id="playbook-name" maxlength="80" placeholder="例如：智澜 · 客户标准版"></div>
+            <div class="flow-field"><label for="playbook-desc">说明（可选）</label><input id="playbook-desc" maxlength="800" placeholder="什么时候用这套"></div>
+          </div>
+          <div class="flow-actions"><button class="btn btn-secondary" id="playbook-save" data-action="saveCurrentPlaybook">存入方案库</button></div>
+          <p class="playbook-status" id="playbook-save-status" role="status" aria-live="polite">正在读取…</p>
+        </section>
+        <section class="flow-card">
+          <h3>我的方案 <span class="playbook-count" id="playbook-count"></span></h3>
+          <div class="playbook-list" id="playbook-list"></div>
+        </section>
+      </div>
+      <section class="flow-card" id="playbook-apply-card" hidden>
+        <h3>用「<span id="playbook-apply-name"></span>」生成</h3>
+        <div class="flow-field"><label for="playbook-apply-prompt">新客户需求（留空 = 按方案原样再出一份；填了 = 按新需求写文案）</label><textarea id="playbook-apply-prompt" rows="3"></textarea></div>
+        <label class="playbook-inherit" for="playbook-apply-inherit"><input type="checkbox" id="playbook-apply-inherit"> 沿用方案里的原文案（勾选后即使改了需求，仍以方案文案为底稿；给新客户写新文案时取消勾选）</label>
+        <div class="playbook-apply-grid">
+          <div class="flow-field"><label for="playbook-apply-primary">主色（留空 = 跟随预设）</label><input id="playbook-apply-primary" maxlength="7" placeholder="#173C8F"></div>
+          <div class="flow-field"><label for="playbook-apply-font">字体</label><select id="playbook-apply-font"><option value="">跟随预设</option><option value="serif">衬线 serif</option><option value="sans">无衬线 sans</option><option value="mono">等宽 mono</option></select></div>
+          <div class="flow-field"><label for="playbook-apply-tone">调性</label><select id="playbook-apply-tone"><option value="">跟随预设</option><option value="dark">深色</option><option value="minimal">极简</option><option value="editorial">杂志感</option><option value="vibrant">高活力</option><option value="professional">专业</option><option value="techy">极客</option></select></div>
+        </div>
+        <div class="flow-actions"><button class="btn btn-primary" id="playbook-apply-submit" data-action="submitPlaybookApply">按以上设置生成</button><button class="btn btn-secondary" data-action="cancelPlaybookAdjust">收起</button></div>
+        <p class="settings-note">勾选「沿用原文案」时，方案文案优先、同名字段被上面改写；取消勾选时按新需求重新写文案，方案的版式、主色、字体继续生效。方案不含附件、技能与工作流剧本——需要时请在本次请求里另行选择。</p>
+      </section>
+      <div class="status-panel playbook-result" id="playbook-status" role="status" aria-live="polite">选择方案后，点「一键复用」或「调整后生成」。</div>
     </div>
   </div>
 </div>
@@ -958,6 +996,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <script src="/motion-system.js"></script>
 <script src="/interaction-system.js"></script>
 <script src="/lifecycle-projects.js"></script>
+<script src="/lifecycle-playbooks.js"></script>
 <script src="/lifecycle-generation.js"></script>
 <script src="/lifecycle-revisions.js"></script>
 <script src="/lifecycle-exports.js"></script>

@@ -946,6 +946,15 @@ window.FoxActions = {
   createDiagnostic: () => window.FoxExports.diagnostic(),
   openIntake: () => window.FoxIntake.open(),
   closeIntake: () => window.FoxIntake.close(),
+  openPlaybooks: () => window.FoxPlaybooks.open(),
+  closePlaybooks: () => window.FoxPlaybooks.close(),
+  savePlaybook: id => window.FoxPlaybooks.saveFromNode(id),
+  saveCurrentPlaybook: () => window.FoxPlaybooks.submitSave(),
+  applyPlaybook: id => window.FoxPlaybooks.apply(id),
+  adjustPlaybook: id => window.FoxPlaybooks.adjust(id),
+  submitPlaybookApply: () => window.FoxPlaybooks.submitApply(),
+  cancelPlaybookAdjust: () => window.FoxPlaybooks.cancelAdjust(),
+  deletePlaybook: id => window.FoxPlaybooks.remove(id),
   intakeRefresh: filter => window.FoxIntake.refresh(filter),
   intakeFetch: () => window.FoxIntake.fetchCandidate(),
   intakeFetchBatch: () => window.FoxIntake.fetchBatch(),
@@ -1047,6 +1056,10 @@ const FOX_ACTION_SIGNATURES = {
   openGalleryPreview: { id: 'string' },
   previewGalleryPage: { id: 'string', page: 'string' },
   openProject: { project: 'string', url: 'string' },
+  savePlaybook: { id: 'number' },
+  applyPlaybook: { id: 'string' },
+  adjustPlaybook: { id: 'string' },
+  deletePlaybook: { id: 'string' },
 };
 /* 键盘可达（v0.8.3）：role=button 的非原生元素（classic 历史项等）没有
  * 原生 Enter/Space 激活——原生交互元素（a/button/input…）自己会发 click，
@@ -1236,6 +1249,7 @@ function renderInspector() {
         <button class="btn btn-secondary" data-action="renameProject" data-id="${n.id}">重命名</button>
         <button class="btn btn-secondary" data-action="duplicateProject" data-id="${n.id}">创建副本</button>
       </div>
+      <button class="btn btn-secondary" style="margin-top:8px;width:100%" data-action="savePlaybook" data-id="${n.id}"><span aria-hidden="true">📌</span> 存为方案（下次一键复用）</button>
       <button class="btn btn-danger-ghost" data-action="deleteProject" data-id="${n.id}">移入回收站</button>
       <h3 style="margin-top:16px">迭代历史</h3><div id="fb-history">${
         (n.data.feedback || []).map(f => `<div class="fb-item"><span class="rev">rev${f.rev}</span>${esc(f.note)}
@@ -1255,6 +1269,7 @@ function renderInspector() {
         <button class="btn btn-secondary" data-action="renameProject" data-id="${n.id}">重命名</button>
         <button class="btn btn-secondary" data-action="duplicateProject" data-id="${n.id}">创建副本</button>
       </div>
+      <button class="btn btn-secondary" style="margin-top:8px;width:100%" data-action="savePlaybook" data-id="${n.id}"><span aria-hidden="true">📌</span> 存为方案（下次一键复用）</button>
       <button class="btn btn-danger-ghost" data-action="deleteProject" data-id="${n.id}">移入回收站</button>`;
   loadRecipeStrip(n);
   } else if (n.kind === 'requirement') {

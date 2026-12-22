@@ -12,7 +12,7 @@
 [![DSH Plugin](https://img.shields.io/badge/DSH_plugin-0.1.0--preview.1-49B894)](https://github.com/KratosLee-6/Html-ninefox/releases/tag/dsh-htmlninefox-v0.1.0-preview.1)
 [![Build Packages](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/build-release-packages.yml)
 [![Test CI](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml/badge.svg)](https://github.com/KratosLee-6/Html-ninefox/actions/workflows/test.yml)
-[![Tests](https://img.shields.io/badge/pytest-1126%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v1.0.md)
+[![Tests](https://img.shields.io/badge/pytest-1158%20passed%20%7C%204%20skipped-1F8A70)](docs/PLAN-v1.0.md)
 [![Chromium E2E](https://img.shields.io/badge/Chromium%20E2E-22%2F22%20(v0.6.0)-173C8F)](docs/TEST-REPORT-v0.6.0.md)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-D9A441)](LICENSE)
@@ -36,9 +36,9 @@
 
 ![v0.7.0 解说版视频海报](assets/promo/poster-demo-v070.png)
 
-## 🧪 v0.9.7 → v0.9.11 · 主线开发批次（攒批发版，尚未随应用包发布）
+## 🧪 v0.9.7 → v0.9.12 · 主线开发批次（攒批发版，尚未随应用包发布）
 
-> 以下五批已在 `main` 上落地并通过全量回归，但**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
+> v0.9.7–v0.9.11 五批已在 `main` 上落地并通过全量回归；v0.9.12 方案库第一批为 **WIP（进行中，未合入 main、未发版）**，交接与未决项见 [ITERATION-v0.9.12-WIP.md](docs/ITERATION-v0.9.12-WIP.md)。**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
 > 切分与决策记录见 [PLAN-v1.0.md](docs/PLAN-v1.0.md)。
 
 **多页站点 → 模板生态 → 19 张模板全部重做 → 让机器替我看版面 → 所选即所得，产物里的话只来自你。**
@@ -58,9 +58,26 @@
 </tr>
 </table>
 
+### 📌 v0.9.12（第一批 · WIP）· 方案库 Playbook：把一整套客户方案存下来，下次换客户接着用
+
+![方案库弹窗：左边从产物存为方案，右边我的方案；调整后生成可换新客户需求、主色与字体](assets/screenshots/v0.9.12/playbook.png)
+
+- **存的是整套**：内容类型 + 画廊版式 + 视觉预设 + 主色/字体/调性 + 所选页面 + 文案，落在
+  `<输出目录>/.library/playbooks/<id>/playbook.json`（纯本地 JSON，不联网）。
+- **一键复用**：原样再出一份新产物（0.9.12 起生成、带 `style_overrides` 的产物，同一输入下与原 `output.html` 逐字节一致；更早项目与含技能/工作流/附件的产物只还原方案记录的部分）；**调整后生成**可换
+  新客户需求、换主色、换字体——给了新需求就按新需求重写文案，旧文案不会偷偷铺上来；版式继续沿用。
+  想在新需求上保留原文案，勾选「沿用原文案」（对应 API `inherit_copy: true`）。
+- **入口**：右上角「更多项目操作」→ **方案库**；任意产物检查器 →「📌 存为方案（下次一键复用）」。
+  API：`GET/POST /api/playbooks`、`GET/PATCH/DELETE /api/playbooks/<id>`、
+  `POST /api/playbooks/<id>/apply`（`/api/generate`、`/api/jobs` 也接受 `playbook_id`）。
+  完整字段、语义与示例见 [docs/PLAYBOOKS.md](docs/PLAYBOOKS.md)。
+- **门禁**：`tests/test_playbooks.py`（存储 / 校验 / 采集 / 复用解算 / HTTP / 后台任务 25 条）+
+  `tests/test_playbook_ui.py`（真浏览器走完 存为方案 → 一键复用 → 调整后换客户 → 从检查器再存 → 删除）。
+- 仍待下一批：读屏器审计、间距 burn-down、rc 全量验收与正式发版。
+
 - **如实写在这里的缺口**：不开 AI、只给一句话需求时，产出页数等于你给的内容页数（不再编造填充，
   补齐内容或配合 AI / 导入 Word·PPT·PDF 即可展开）；Word / PDF 里的复杂表格仍先压成文本行再还原；
-  **方案库（Playbook）** 与读屏器审计留待下一批。
+  方案库首版已在 v0.9.12 落地；读屏器审计、间距 burn-down 与 rc 验收留待下一批。
 
 ## 🆕 v0.9.1 → v0.9.6 · 主线能力（随 v0.9.6 正式发布）
 

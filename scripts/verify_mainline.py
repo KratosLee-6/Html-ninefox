@@ -7,7 +7,7 @@
 0.9.1/0.9.2) · tone 非法 400 · generate(tone+workflow 真产物) · recipe-run 徽章与
 剧本留痕(0.9.1/0.9.4) · feedback hex → OKLCH 收域(0.9.5) · voice-profile learn(0.9.3)
 · polish-slots 无 AI 照实说(0.9.2) · 画廊/模板 · PDF 导出 · **交付包字体子集
-@font-face 实证(0.9.5 挂账收尾)** · 多页站点(0.9.7)。
+@font-face 实证(0.9.5 挂账收尾)** · 多页站点(0.9.7) · 方案库存→复用→换肤(0.9.12)。
 
 **隔离纪律（2026-11-23 事故后立）**：巡检全程跑在一个一次性的沙盒目录里
 （系统临时目录下 fox-verify-*），`serve --output <沙盒>`，结束即整目录删除。
@@ -34,6 +34,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote as _url_quote
 import zipfile
 from pathlib import Path
 
@@ -361,6 +362,50 @@ def main() -> int:
                     assert arc in zf.namelist(), f"zip 缺 {arc}"
             return "三页落盘 · 导航互达 · zip 含 site/ ✓"
         check("14 多页站点端到端：识别→组装→导航互达→zip (0.9.7)", _site_generate)
+
+        # 15. 方案库（0.9.12）：存整套 → 原样复用 → 换客户需求/主色/字体
+        def _playbook():
+            seed, code = api.post("/api/generate", {
+                "prompt": "为「巡检」智能水杯做一份产品发布会演示，讲 316 不锈钢内胆、24 小时保温。",
+                "intent": "deck", "template": "fox-swiss-signal",
+                "gallery_id": "guizang-swiss-signal", "blocks": ["cover", "solution", "ending"],
+                "content": {"brand": "巡检", "headline": "把温度留给生活",
+                            "must_have": ["316 不锈钢内胆", "24 小时保温"]},
+                "primary": "#173C8F", "font": "serif", "tone": "techy",
+            }, timeout=300)
+            assert code == 200 and seed.get("ok"), (code, str(seed)[:200])
+            seed_name = Path(seed["project"]).name
+            original = (sandbox / seed_name / "output.html").read_text(encoding="utf-8")
+            captured, code = api.post("/api/playbooks", {
+                "project": seed_name, "name": "巡检 · 标准客户方案"})
+            assert code == 201 and captured.get("ok"), (code, str(captured)[:200])
+            item = captured["item"]
+            assert item.get("gallery_id") == "guizang-swiss-signal" and item.get("blocks"), \
+                "方案没有接住整套页面/版式"
+            assert item.get("style", {}).get("primary") == "#173C8F", "方案没有接住显式主色"
+            # 方案 id 可以带中文（来自方案名），URL 路径里必须 percent-encode
+            pb_path = "/api/playbooks/" + _url_quote(item["id"], safe="")
+            reused, code = api.post(pb_path + "/apply", {}, timeout=300)
+            assert code == 200 and reused.get("ok"), (code, str(reused)[:200])
+            new_work = Path(reused["project"])
+            assert new_work != Path(seed["project"]), "复用应生成新的 Project"
+            html = (new_work / "output.html").read_text(encoding="utf-8")
+            assert html == original, "原样复用没有还原同一份产物"
+            state = json.loads((new_work / ".foxstate.json").read_text(encoding="utf-8"))
+            assert state["composition"].get("playbook_id") == item["id"], "产物没留下来源方案"
+            reskinned, code = api.post(pb_path + "/apply", {
+                "prompt": "为「新月咖啡」做一份产品介绍，只讲一个核心卖点：本地优先。",
+                "primary": "#B4530A", "font": "sans",
+            }, timeout=300)
+            assert code == 200 and reskinned.get("ok"), (code, str(reskinned)[:200])
+            changed = (Path(reskinned["project"]) / "output.html").read_text(encoding="utf-8")
+            assert "#B4530A" in changed and "#173C8F" not in changed, "换主色没进产物"
+            assert "新月" in changed and "把温度留给生活" not in changed, "换客户后旧文案盖住了新需求"
+            usage = next((entry.get("usage_count") for entry in api.get("/api/playbooks").get("items", [])
+                          if entry.get("id") == item["id"]), 0)
+            assert usage == 2, f"复用没有记使用（usage_count={usage}）"
+            return "存整套 → 原样复用逐字节一致 → 换需求换肤 → usage=2 ✓"
+        check("15 方案库：存整套 → 一键复用 → 换肤换文案 (0.9.12)", _playbook)
 
     finally:
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],

@@ -20,6 +20,7 @@
 | 6 | 桌面形态人工验收 | 壳双击清单（双击→加载→工作台→托盘→关窗回收）机主签字 |
 | 7 | 质量债不再恶化 | 间距 burn-down 只禁变差；已知 flake 归零；preflight 七套绿 |
 | 8 | 文档与实物一致 | README/SKILL/CHANGELOG/RELEASE-NOTES 与 v1.0 逐字对齐（统规口径） |
+| 9 | 方案可整套复用 | Playbook：从 Project 存整套（版式+预设+覆盖+页面+文案）→ 一键复用还原 → 换客户需求/主色/字体仍保版式；API 与工作台双形态 |
 
 ---
 
@@ -38,6 +39,14 @@
 **合计约 3 周量级**；顺序的理由：先立基线（发布物=主线）→ 再做最大增量（站点）→ 再扩生态（模板）→ 清债 → rc。批次间无硬依赖，v0.9.7/0.9.8 可并行切。
 
 ---
+
+> **2026-12-22 进度（已合入 main 开发批，未发版）**：v0.9.12 的「方案库 Playbook」第一批已实现，并经 M4 只读架构
+> 评审 + 修复其全部 P0/P1 发现——保存整套方案 → 一键复用（0.9.12 起产物逐字节还原）→ 换客户需求/主色/字体
+> → 删除；新增 `htmlninefox/playbooks.py`、`/api/playbooks*`、`lifecycle-playbooks.js`，门禁
+> `tests/test_playbooks.py`（31 条）+ `tests/test_playbook_ui.py`（真实浏览器）。补齐 venv 可选依赖后
+> 全部修复后最终全量回归 1158 passed / 4 skipped，`scripts/verify_mainline.py` 15/15 PASS，
+> `e2e_verify.py` 22/22，`build_gallery.py --check` 一致。读屏器审计 / 间距 burn-down / rc 收口与正式发版未完成；
+> 迭代记录与未决项见 [ITERATION-v0.9.12-WIP.md](ITERATION-v0.9.12-WIP.md)。
 
 ## 三、挂账清偿表（v1.0 前必须归零或签字保留）
 
