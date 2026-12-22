@@ -35,7 +35,7 @@ The narrated cut ships with the v0.7.0 release and plays on the **release page**
 
 ## 🧪 v0.9.7 → v0.9.12 · Mainline dev batches (batched for release, not yet in the app package)
 
-> v0.9.7–v0.9.11 are on `main` and pass the full suite; the first v0.9.12 slice (Playbook library) is **WIP — not merged to `main` and not released**; see [ITERATION-v0.9.12-WIP.md](docs/ITERATION-v0.9.12-WIP.md) for the handoff and open items. **The app package is still 0.9.6** — releases are batched, so they ship together in the next version. Slicing and decisions: [PLAN-v1.0.md](docs/PLAN-v1.0.md).
+> v0.9.7–v0.9.11 are on `main` and pass the full suite; the first v0.9.12 slice (Playbook library) landed on `main` on 2026-12-22 (dev batch, **not released**); see [ITERATION-v0.9.12-WIP.md](docs/ITERATION-v0.9.12-WIP.md) for the iteration record and open items. **The app package is still 0.9.6** — releases are batched, so they ship together in the next version. Slicing and decisions: [PLAN-v1.0.md](docs/PLAN-v1.0.md).
 
 **Multi-page sites → template ecosystem → all 19 templates rebuilt → letting a machine check the layout → pick a page, get that page, with only your own words.**
 
@@ -54,14 +54,14 @@ The narrated cut ships with the v0.7.0 release and plays on the **release page**
 </tr>
 </table>
 
-### 📌 v0.9.12 (first slice · WIP) · Playbook library: save the whole client proposal, reuse it for the next client
+### 📌 v0.9.12 (first slice) · Playbook library: save the whole client proposal, reuse it for the next client
 
 ![Playbook dialog: save an existing artifact as a playbook on the left, your playbooks on the right; adjust & generate takes a new brief, primary color, and font](assets/screenshots/v0.9.12/playbook.png)
 
 - **The whole recipe is saved**: content type + gallery layout + visual preset + primary/font/tone overrides + selected pages + copy, in `<output>/.library/playbooks/<id>/playbook.json` (local JSON only, no network).
 - **One-click reuse** produces a new Project with the same design and copy (byte-identical to the original `output.html` in the pinned test for Projects generated since 0.9.12 with `style_overrides`; older Projects or ones using skill/workflow/attachments only restore what the playbook records). **Adjust & generate** accepts a new brief, primary color, or font — a new prompt means fresh copy (the saved copy is not silently layered on top), while the layout still comes from the playbook. Tick “inherit saved copy” (`inherit_copy: true`) when you do want the old copy kept.
 - **Where**: topbar “More project actions” → **Playbook library**; inspector of any artifact → “📌 Save as playbook”. API: `GET/POST /api/playbooks`, `GET/PATCH/DELETE /api/playbooks/<id>`, `POST /api/playbooks/<id>/apply` (`/api/generate` and `/api/jobs` also accept `playbook_id`). Fields and examples: [docs/PLAYBOOKS.md](docs/PLAYBOOKS.md).
-- **Gates**: `tests/test_playbooks.py` (store / validation / capture / apply resolution / HTTP / background job — 25 tests) and `tests/test_playbook_ui.py` (real browser: save → reuse → re-skin for a new client → save from inspector → delete).
+- **Gates**: `tests/test_playbooks.py` (store / validation / capture / apply resolution / HTTP / background job / review regressions — 31 tests) and `tests/test_playbook_ui.py` (real browser: save → reuse → re-skin for a new client → save from inspector → delete).
 - Not in this slice: screen-reader audit, spacing burn-down, rc acceptance, and the release itself.
 
 - **The gap, stated plainly**: with AI off and only a one-line prompt, the page count matches the content

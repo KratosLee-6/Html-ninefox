@@ -38,7 +38,7 @@
 
 ## 🧪 v0.9.7 → v0.9.12 · 主线开发批次（攒批发版，尚未随应用包发布）
 
-> v0.9.7–v0.9.11 五批已在 `main` 上落地并通过全量回归；v0.9.12 方案库第一批为 **WIP（进行中，未合入 main、未发版）**，交接与未决项见 [ITERATION-v0.9.12-WIP.md](docs/ITERATION-v0.9.12-WIP.md)。**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
+> v0.9.7–v0.9.11 五批已在 `main` 上落地并通过全量回归；v0.9.12 方案库第一批已于 2026-12-22 合入 `main`（开发批，**未发版**），迭代记录与未决项见 [ITERATION-v0.9.12-WIP.md](docs/ITERATION-v0.9.12-WIP.md)。**应用包仍是 0.9.6**——攒批发版，下一版一并出包。
 > 切分与决策记录见 [PLAN-v1.0.md](docs/PLAN-v1.0.md)。
 
 **多页站点 → 模板生态 → 19 张模板全部重做 → 让机器替我看版面 → 所选即所得，产物里的话只来自你。**
@@ -58,7 +58,7 @@
 </tr>
 </table>
 
-### 📌 v0.9.12（第一批 · WIP）· 方案库 Playbook：把一整套客户方案存下来，下次换客户接着用
+### 📌 v0.9.12（第一批）· 方案库 Playbook：把一整套客户方案存下来，下次换客户接着用
 
 ![方案库弹窗：左边从产物存为方案，右边我的方案；调整后生成可换新客户需求、主色与字体](assets/screenshots/v0.9.12/playbook.png)
 
@@ -71,7 +71,7 @@
   API：`GET/POST /api/playbooks`、`GET/PATCH/DELETE /api/playbooks/<id>`、
   `POST /api/playbooks/<id>/apply`（`/api/generate`、`/api/jobs` 也接受 `playbook_id`）。
   完整字段、语义与示例见 [docs/PLAYBOOKS.md](docs/PLAYBOOKS.md)。
-- **门禁**：`tests/test_playbooks.py`（存储 / 校验 / 采集 / 复用解算 / HTTP / 后台任务 25 条）+
+- **门禁**：`tests/test_playbooks.py`（存储 / 校验 / 采集 / 复用解算 / HTTP / 后台任务 / 评审回归 31 条）+
   `tests/test_playbook_ui.py`（真浏览器走完 存为方案 → 一键复用 → 调整后换客户 → 从检查器再存 → 删除）。
 - 仍待下一批：读屏器审计、间距 burn-down、rc 全量验收与正式发版。
 
